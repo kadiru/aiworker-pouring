@@ -12,7 +12,7 @@ This project builds and evaluates that complete sequence for the **ROBOTIS FFW-B
 
 ## What works today
 
-**26 of 30 strict passes** on the November 28 revision 27b Isaac Sim benchmark, after all four targeted pours passed. All 26 completed pours stopped correctly, returned the bottle and lost zero particles. The other four attempts timed out before grasp. Swapped 09 confirmed near-full on its targeted and fresh placements, settling at 90.59% and 91.87% of rim height. Normal layouts passed 14/15 and swapped layouts passed 12/15. [Fresh results](evidence/bottle-size-A/wide-mixed-r27b-completion.json) · [Targeted trials](evidence/bottle-size-A/wide-mixed-r27b-development-results.json) · [Camera readings at the stop](evidence/bottle-size-A/wide-mixed-r27b-pair-09-stops.json)
+**29 of 30 strict, zero-spill successes** in the November 28 revision 28 Isaac Sim benchmark, after all four targeted repairs passed. Every fresh trial localized the bottle and cup, grasped, poured, stopped correctly and returned the bottle. All 15 swapped layouts and 14 of 15 normal layouts passed without spill. Normal 09 lost one particle during the main pour. The stop logic was frozen. [Fresh results](evidence/bottle-size-A/wide-mixed-r28-completion.json) · [Startup audit](evidence/bottle-size-A/wide-mixed-r28-fresh-startup.json) · [Particle trace](evidence/bottle-size-A/wide-mixed-r28-fresh-failures.json)
 
 A strict pass requires a confirmed grasp, liquid transfer, the intended stop, zero measured particle loss, and an ordered return and release. Near-full means at least 90% of rim height. These are particle-based simulation measurements with calibrated cameras and known vessel dimensions; physical transfer remains untested.
 
@@ -53,6 +53,6 @@ This validates a **synthetic logger fixture**: 50 g delivered and 1 g spilled un
 
 ## Next milestone
 
-Replay bottle localization in swapped 04, swapped 07 and normal 12, and cup localization in swapped 11. Keep the verified stop logic fixed while evaluating startup repairs. Physical testing requires a separate calibrated setup and evaluation.
+Review the one-particle spill in normal 09 during the main pour, with the verified startup detectors and stopping behavior held fixed. Physical testing requires a separate calibrated setup and evaluation.
 
 [Experiment history and reproduction](docs/RESULTS_AND_REPRODUCTION.md) · [Bottle-size study](docs/BOTTLE_SIZE_SESSION.md) · [Al-Jazari inspiration](docs/HISTORY.md) · [Current work log](STATUS.md)

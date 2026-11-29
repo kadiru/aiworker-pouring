@@ -1822,3 +1822,5 @@ python3 close_wide_mixed_autonomy.py --study wide-mixed-r28
 python3 audit_wide_mixed_failures.py wide-mixed-r28
 python3 audit_startup_localization.py wide-mixed-r28
 ```
+
+Revision 28 passed all four targeted trials, then completed 30 fresh trials. Both vessels were localized on 30/30 fresh starts, and every episode verified grasp, transfer, intended stop and bottle return. Strict zero-spill outcomes were 15/15 swapped and 14/15 normal. Normal 09 lost one bottle particle during coarse pouring, first traced at 18.755 seconds and 111.59° tilt. The bottle later confirmed empty in 0.35 seconds. All 15 near-full cups settled between 91.46% and 95.41% of rim height. The four targeted simulations used 62.25 elapsed minutes, and the 30 fresh trials used 6.74 elapsed hours. Personal working time was unmeasured. All 34 native recordings passed checksum verification. [Targeted pours](../evidence/bottle-size-A/wide-mixed-r28-development-results.json) · [Fresh results](../evidence/bottle-size-A/wide-mixed-r28-completion.json) · [Particle trace](../evidence/bottle-size-A/wide-mixed-r28-fresh-failures.json)
