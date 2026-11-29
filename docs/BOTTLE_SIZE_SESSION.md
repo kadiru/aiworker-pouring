@@ -1876,3 +1876,21 @@ python3 close_wide_mixed_autonomy.py --study wide-mixed-r30
 python3 audit_wide_mixed_failures.py wide-mixed-r30
 python3 audit_startup_localization.py wide-mixed-r30
 ```
+
+## Revision 30b — color agreement when the bottle empties
+
+Revision 30 recovered all six missed startups and lost zero particles across the six targeted pours. Normal 07 emptied its bottle, but RGB and color reported 61.27% and 56.57% at the stop. Its measured settled level was 61.75%. The original six-trial gate scored 5/6 and held back the fresh placements.
+
+The 30b calibration fits a bounded, piecewise-linear color height correction using six consecutive pre-stop decisions per recording. Five normal 07 episodes supply the fit. Six independent normal 07 episodes and ten near-full swapped episodes supply validation. The target comes from recorded simulator liquid heights at the corresponding timestamps. Inference uses the color estimate, declared cup geometry and the controller phase. Held-out empty-stop color MAE fell from 1.63 to 0.20 percentage points. All ten near-full recordings retained their original color heights. The stop disagreement threshold remains 3.5 percentage points. The original brake signal is preserved.
+
+With the revision 30 study available on Ubuntu, copy its source snapshot into a new wide-mixed-r30b/src directory and stage the revision 30b pour_size_autonomy.py there. Run these commands from learning/A-scale-dynamic-20261109-v1 in the 4070 project. Use an unused label per guarded launcher invocation.
+
+```sh
+python3 run_isolated_perception_job.py --helper prepare_wide_mixed_r30b.py --label wide-r30-color-fit --seconds 900 --minimum-free-gib 1
+python3 run_isolated_perception_job.py --helper preflight_sized_autonomy.py --label wide-r30b-screen --seconds 7200 --minimum-free-gib 1 -- --study wide-mixed-r30b
+python3 run_isolated_perception_job.py --helper wide_mixed_r27_checks.py --label wide-r30b-checks --seconds 900 --minimum-free-gib 1 -- --study wide-mixed-r30b
+cp wide-r30b-checks/run.log wide-mixed-r30b/controller-tests.log
+python3 run_sized_autonomy.py --study wide-mixed-r30b --part development --label wide-r30b-dev --seconds 7200
+```
+
+The runner admits the 15 two-episode shards only when all six targeted trials meet the unchanged task criteria and lose at most two particles each. Run shards sequentially with fresh labels, then close and audit the study as in revision 30. The positions were sealed before the color calibration and had never been poured at in revision 30. [Archived calibration](../evidence/bottle-size-A/wide-mixed-r30b-color-fit.json) · [Sealed plan](../evidence/bottle-size-A/wide-mixed-r30b-plan.json)

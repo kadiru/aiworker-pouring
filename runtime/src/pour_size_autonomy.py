@@ -79,6 +79,9 @@ class SizedCupPerception:
         self.draining_color_calibration = config.get("draining_color_calibration")
         if self.draining_color_calibration is not None:
             validate_rgb_calibration(self.draining_color_calibration, geometry)
+        self.draining_color_residual = config.get("draining_color_residual")
+        if self.draining_color_residual is not None:
+            validate_rgb_calibration(self.draining_color_residual, geometry)
         self.rgb_height_calibration = config.get("rgb_height_calibration", {})
         if self.rgb_height_calibration.keys() - {"settling", "draining"}:
             raise ValueError("Unsupported RGB height calibration phase")
@@ -150,6 +153,13 @@ class SizedCupPerception:
             diagnostic.setdefault("guard_filtered", filtered.copy())
             filtered["color"] = calibrated_rgb_height(filtered["color"], self.draining_color_calibration)
             diagnostic["draining_color_correction"] = diagnostic["guard_filtered"]["color"] - filtered["color"]
+        if valid and phase == "draining" and self.draining_color_residual is not None:
+            # Preserve the original guard and brake inputs. Only the reported height changes.
+            original = diagnostic.setdefault("guard_filtered", filtered.copy())
+            residual = self.draining_color_residual
+            delta = residual["bias"] * settled_rgb_weight(original["color"], residual["knots"])
+            filtered["color"] += delta
+            diagnostic["draining_color_residual"] = delta
         if self.surface_readout is not None:
             if valid and settling:
                 model = self.surface_readout
