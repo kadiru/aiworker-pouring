@@ -12,7 +12,7 @@ This project builds and evaluates that complete sequence for the **ROBOTIS FFW-B
 
 ## What works today
 
-**29 of 30 strict, zero-spill successes** in the November 28 revision 28 Isaac Sim benchmark, after all four targeted repairs passed. Every fresh trial localized the bottle and cup, grasped, poured, stopped correctly and returned the bottle. All 15 swapped layouts and 14 of 15 normal layouts passed without spill. Normal 09 lost one particle during the main pour. The stop logic was frozen. [Fresh results](evidence/bottle-size-A/wide-mixed-r28-completion.json) · [Startup audit](evidence/bottle-size-A/wide-mixed-r28-fresh-startup.json) · [Particle trace](evidence/bottle-size-A/wide-mixed-r28-fresh-failures.json)
+**23/30 successes on new positions with a frozen controller** in the November 29 Isaac Sim evaluation. Each vessel moved 10.45–24.97 mm from its previous position. Success allowed one lost particle per otherwise complete pour. All 23 accepted pours had zero spill. Of 24 completed pours, one lost two particles during coarse pouring. Six attempts stopped before grasp because the bottle or cup could not be localized. Normal placements passed 10/15 and swapped placements passed 13/15. The same controller scored 30/30 under this tolerance on the previous placements, with 29/30 zero-spill successes. [Fresh results](evidence/bottle-size-A/wide-mixed-r29-completion.json) · [Failure evidence](evidence/bottle-size-A/wide-mixed-r29-fresh-failures.json) · [Previous placements](evidence/bottle-size-A/wide-mixed-r28-completion.json)
 
 A strict pass requires a confirmed grasp, liquid transfer, the intended stop, zero measured particle loss, and an ordered return and release. Near-full means at least 90% of rim height. These are particle-based simulation measurements with calibrated cameras and known vessel dimensions; physical transfer remains untested.
 
@@ -53,6 +53,6 @@ This validates a **synthetic logger fixture**: 50 g delivered and 1 g spilled un
 
 ## Next milestone
 
-Review the one-particle spill in normal 09 during the main pour, with the verified startup detectors and stopping behavior held fixed. Physical testing requires a separate calibrated setup and evaluation.
+Replay the five bottle-localization timeouts and one cup-localization timeout across the new positions. Inspect swapped 08’s two escaped particles during coarse pouring. Physical testing requires a separate calibrated setup and evaluation.
 
 [Experiment history and reproduction](docs/RESULTS_AND_REPRODUCTION.md) · [Bottle-size study](docs/BOTTLE_SIZE_SESSION.md) · [Al-Jazari inspiration](docs/HISTORY.md) · [Current work log](STATUS.md)

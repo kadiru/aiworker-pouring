@@ -1845,3 +1845,5 @@ python3 close_wide_mixed_autonomy.py --study wide-mixed-r29
 python3 audit_wide_mixed_failures.py wide-mixed-r29
 python3 audit_startup_localization.py wide-mixed-r29
 ```
+
+All 15 first-draw pairs passed collision screening. Their actual radial displacements were 10.45–24.97 mm. The 30 fresh simulations produced 23 successes under the prespecified one-particle allowance, also 23 zero-spill successes. All 24 completed pours stopped correctly and returned the bottle. Swapped 08 lost two particles during coarse pouring at a recorded 116.07° tilt. Six attempts stopped before grasp. The bottle failed to localize in swapped 04 and normal 10, 11, 12 and 14. The cup failed to localize in normal 07. The score was 10/15 normal and 13/15 swapped. The 15 evaluation batches ran for 5.61 elapsed hours in total. All 30 native recordings totaling 5,244,545,736 bytes verified. [Results](../evidence/bottle-size-A/wide-mixed-r29-completion.json) · [Unsuccessful trials](../evidence/bottle-size-A/wide-mixed-r29-fresh-failures.json)
