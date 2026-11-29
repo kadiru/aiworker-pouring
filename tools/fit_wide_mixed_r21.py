@@ -98,12 +98,12 @@ def score_rebound_paths(grid, observed, train, holdout, focus, *, events=None):
     return best, audit, ratios[[0, best]].tolist(), passed
 
 
-def fit_proposal(key, rows, *, parent=PARENT, revisions=("r19", "r20"), seed=26112210):
+def fit_proposal(key, rows, *, parent=PARENT, revisions=("r19", "r20"), seed=26112210, training_trials=4):
     torch.manual_seed(seed)
     rng = np.random.default_rng(seed)
     # Train only on designated revisions. Other startups are reserved for replay.
     training = [dict(r, validate=False) for r in rows if any(f"_{rev}_test_" in r["name"] for rev in revisions)]
-    assert len(training) == 4
+    assert len(training) == training_trials
     images, uv, present = dataset(training)
     _, state = state_for(key, parent)
     model = CupLocator().cuda()

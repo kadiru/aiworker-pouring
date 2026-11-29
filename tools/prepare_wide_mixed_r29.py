@@ -25,25 +25,17 @@ def save(path,value):
         out.write("\n")
 
 
-def main():
-    assert STUDY.name=="wide-mixed-r29" and not list(STUDY.glob("*-batch.json"))
-    torch.set_num_threads(1)
-    plan = read(PARENT/"plan.json")
-    original = read(PARENT/"completion.json")
-    assert sha(PARENT/"plan.json")==original["plan_sha256"] and original["development"]["strict_passes"]==4
-    assert all(sha(p)==h for p,h in plan["checkpoints"].items())
-    sources = {p.name:sha(p) for p in sorted((STUDY/"src").glob("*.py"))}
-    assert sources==read(PARENT/"geometry.json")["sources"]
-    rng=np.random.default_rng(LAYOUT_SEED)
+def screen_positions(plan,sources,layout_seed,episode_seed,name_prefix,particle_limit,parent_digest):
+    rng=np.random.default_rng(layout_seed)
     # Independent, radially uniform draws in the table plane. Each matched pair
     # exchanges offsets when bottle and cup exchange sides.
     angles=rng.uniform(-np.pi,np.pi,(15,20,2))
     radii=rng.uniform(.010,.025,angles.shape)
     draws=np.stack((np.cos(angles),np.sin(angles)),axis=-1)*radii[...,None]
     preregister=STUDY/"position-draws.json"
-    save(preregister,dict(layout_seed=LAYOUT_SEED,episode_seed=EPISODE_SEED,offsets_m=draws.tolist(),
+    save(preregister,dict(layout_seed=layout_seed,episode_seed=episode_seed,offsets_m=draws.tolist(),
          rule="First draw where both orientations pass the existing geometry screen",
-         allowed_particles=1,parent_plan_sha256=original["plan_sha256"],checkpoints=plan["checkpoints"]))
+         allowed_particles=particle_limit,parent_plan_sha256=parent_digest,checkpoints=plan["checkpoints"]))
     stage,opened,closed=collision_meshes()
     selected,checks,log=[],[],[]
     for i,alternatives in enumerate(draws):
@@ -54,7 +46,7 @@ def main():
             pair=deepcopy(group)
             for h,spec in enumerate(pair):
                 shift(spec,*(offsets[::-1] if spec["swapped"] else offsets))
-                spec.update(name=spec["name"].replace("_r28_","_r29_"),seed=EPISODE_SEED+2*i+h)
+                spec.update(name=spec["name"].replace("_r28_",name_prefix),seed=episode_seed+2*i+h)
                 assert {k for k in spec if spec[k]!=group[h][k]}=={"cup_world","source_xy","name","seed"}
             verified=[]
             for spec,model in zip(pair,states):
@@ -77,6 +69,19 @@ def main():
     assert all(c["passed"] for c in checks)
     screen=STUDY/"position-selection.json"
     save(screen,dict(passed=True,attempts=log,draws_sha256=sha(preregister),runtime_sources=sources))
+    return selected,checks,preregister,screen
+
+
+def main():
+    assert STUDY.name=="wide-mixed-r29" and not list(STUDY.glob("*-batch.json"))
+    torch.set_num_threads(1)
+    plan = read(PARENT/"plan.json")
+    original = read(PARENT/"completion.json")
+    assert sha(PARENT/"plan.json")==original["plan_sha256"] and original["development"]["strict_passes"]==4
+    assert all(sha(p)==h for p,h in plan["checkpoints"].items())
+    sources = {p.name:sha(p) for p in sorted((STUDY/"src").glob("*.py"))}
+    assert sources==read(PARENT/"geometry.json")["sources"]
+    selected,checks,preregister,screen = screen_positions(plan,sources,LAYOUT_SEED,EPISODE_SEED,"_r29_",1,original["plan_sha256"])
     plan.update(test=selected,test_shards=[[s["name"] for s in selected[i:i+2]] for i in range(0,30,2)],
                 provisional_particle_limit=1,development_evidence_study=PARENT.name,
                 controller_scope="Position-only replication of r28. Frozen runtime, checkpoints and stops. One lost particle allowed per otherwise successful trial.")

@@ -12,28 +12,16 @@ from prepare_wide_mixed_r17 import identical
 from prepare_wide_mixed_r19 import seal_layouts
 
 
-def main():
-    torch.set_num_threads(2)
-    plan = read(PARENT/"plan.json")
-    completion = read(PARENT/"completion.json")
-    assert sha(PARENT/"plan.json")==completion["plan_sha256"]
-    targets = (*BOTTLES,CUP)
-    assert {suffix(c) for c in completion["test_cases"] if not c["strict_pass"]}==set(targets)
-    parents = {suffix(s):s for s in plan["test"]}
-    neck, cup = (read(STUDY/n) for n in ("neck-replay.json","cup-startup-replay.json"))
-    assert set(neck["cases"])==set(BOTTLES) and neck["passed"] and cup["passed"]
-    assert neck["parent_plan_sha256"]==cup["parent_plan_sha256"]==completion["plan_sha256"]
-    sources={p.name:sha(p) for p in (STUDY/"src").glob("*.py")}
-    assert sources==read(PARENT/"geometry.json")["sources"]
+def freeze_detectors(plan,parents,neck,cup,bottles,cup_key,study):
     replacements, changes = {}, []
-    for key in targets:
+    for key in (*bottles,cup_key):
         old = parents[key]["checkpoint"]
         parent_hash = plan["checkpoints"].pop(old)
         assert sha(old)==parent_hash and old not in replacements
         before = torch.load(old,map_location="cpu",weights_only=False)
-        if key in BOTTLES:
+        if key in bottles:
             fit = neck["cases"][key]
-            artifact = STUDY/f"neck-{key}.pt"
+            artifact = study/f"neck-{key}.pt"
             assert fit["checkpoint"]==old and fit["passed"] and sha(artifact)==fit["bank_sha256"]
             assert fit["field"]=="source_heatmap_proposal_and_refinement"
             bank = torch.load(artifact,map_location="cpu",weights_only=False)
@@ -41,13 +29,13 @@ def main():
             candidate["source_heatmap"]["proposal"] = bank["proposal"]
             fields = [("source_heatmap","proposal"),("source_heatmap","refinement")]
         else:
-            artifact=STUDY/"cup-coarse-11.pt"
+            artifact=study/f"cup-coarse-{cup_key[:2]}.pt"
             assert cup["checkpoint"]==old and sha(artifact)==cup["artifact_sha256"]
             weights=torch.load(artifact,map_location="cpu",weights_only=False)
             cfg=before["sized_cup_perception"]
             candidate=dict(before,sized_cup_perception=dict(cfg, tracker=dict(cfg["tracker"],coarse_state=weights)))
             fields=[("sized_cup_perception","tracker","coarse_state")]
-        dest = STUDY/Path(old).name
+        dest = study/Path(old).name
         assert not dest.exists()
         torch.save(candidate,dest)
         actual = torch.load(dest,map_location="cpu",weights_only=False)
@@ -62,6 +50,23 @@ def main():
         plan["checkpoints"][str(dest)] = sha(dest)
         changes.append(dict(original=old,parent_sha256=parent_hash,candidate_sha256=sha(dest),fields=fields))
     assert all(sha(p)==h for p,h in plan["checkpoints"].items())
+    return replacements,changes
+
+
+def main():
+    torch.set_num_threads(2)
+    plan = read(PARENT/"plan.json")
+    completion = read(PARENT/"completion.json")
+    assert sha(PARENT/"plan.json")==completion["plan_sha256"]
+    targets = (*BOTTLES,CUP)
+    assert {suffix(c) for c in completion["test_cases"] if not c["strict_pass"]}==set(targets)
+    parents = {suffix(s):s for s in plan["test"]}
+    neck, cup = (read(STUDY/n) for n in ("neck-replay.json","cup-startup-replay.json"))
+    assert set(neck["cases"])==set(BOTTLES) and neck["passed"] and cup["passed"]
+    assert neck["parent_plan_sha256"]==cup["parent_plan_sha256"]==completion["plan_sha256"]
+    sources={p.name:sha(p) for p in (STUDY/"src").glob("*.py")}
+    assert sources==read(PARENT/"geometry.json")["sources"]
+    replacements,changes = freeze_detectors(plan,parents,neck,cup,BOTTLES,CUP,STUDY)
     frozen = STUDY/"frozen-controller.json"
     save(frozen,dict(passed=True,changed=changes,runtime_sources=sources,
          unchanged_checkpoints=len(plan["checkpoints"])-len(changes),parent_plan_sha256=completion["plan_sha256"]))
