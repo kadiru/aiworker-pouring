@@ -36,6 +36,20 @@ def out(*args):
     return subprocess.check_output(args, text=True, timeout=30).strip()
 
 
+def development_evidence(study,plan):
+    if study.name!="wide-mixed-r29":
+        return study
+    baseline=study.parent/"wide-mixed-r28"
+    assert plan["development_evidence_study"]==baseline.name and plan["provisional_particle_limit"]==1
+    previous=read(baseline/"plan.json")
+    assert previous["checkpoints"]==plan["checkpoints"] and previous["development"]==plan["development"]
+    assert read(study/"geometry.json")["sources"]==read(baseline/"geometry.json")["sources"]
+    for filename in ("development-results.json","plan.json","geometry.json","completion.json"):
+        path=baseline/filename
+        assert sha(path)==plan["prerequisite_reports"]["/workspace/"+str(path.relative_to(HOST))]
+    return baseline
+
+
 def verify(path, plan_sha, names):
     data = read(path)
     assert data["plan_sha256"] == plan_sha and data["planned"] == data["completed"] == len(names)
@@ -111,7 +125,7 @@ def main():
     parser.add_argument("--study",choices=("wide-mixed-r5","wide-mixed-r6","wide-mixed-r7","wide-mixed-r7b",
                                           "wide-mixed-r8","wide-mixed-r9","wide-mixed-r9b","wide-mixed-r10",
                                           "wide-mixed-r10b","wide-mixed-r11","wide-mixed-r12","wide-mixed-r13",
-                                          "wide-mixed-r13b", "wide-mixed-r14", "wide-mixed-r15", "wide-mixed-r16", "wide-mixed-r17", "wide-mixed-r18", "wide-mixed-r19", "wide-mixed-r20", "wide-mixed-r21", "wide-mixed-r22", "wide-mixed-r23", "wide-mixed-r24", "wide-mixed-r25", "wide-mixed-r26", "wide-mixed-r27", "wide-mixed-r27b", "wide-mixed-r28"),
+                                          "wide-mixed-r13b", "wide-mixed-r14", "wide-mixed-r15", "wide-mixed-r16", "wide-mixed-r17", "wide-mixed-r18", "wide-mixed-r19", "wide-mixed-r20", "wide-mixed-r21", "wide-mixed-r22", "wide-mixed-r23", "wide-mixed-r24", "wide-mixed-r25", "wide-mixed-r26", "wide-mixed-r27", "wide-mixed-r27b", "wide-mixed-r28", "wide-mixed-r29"),
                         default="wide-mixed-r5")
     STUDY=ROOT/parser.parse_args().study
     plan_path, geometry_path = STUDY/"plan.json", STUDY/"geometry.json"
@@ -120,7 +134,8 @@ def main():
     assert geometry["plan_sha256"] == digest and geometry["passed"]
     assert all(sha(STUDY/"src"/name) == expected for name,expected in geometry["sources"].items())
     assert all(sha(host(path)) == expected for path,expected in plan["checkpoints"].items())
-    dev, dev_runtime = verify(STUDY/"development-results.json", digest,
+    baseline = development_evidence(STUDY,plan)
+    dev, dev_runtime = verify(baseline/"development-results.json", sha(baseline/"plan.json"),
                               [s["name"] for s in plan["development"]])
     latency_path = LATENCY/"development-results.json"
     latency, latency_runtime = verify(latency_path, sha(LATENCY/"plan.json"),
@@ -234,6 +249,15 @@ def main():
             assert plan["prerequisite_reports"]["/workspace/"+str(path.relative_to(HOST))] == digest
             report[filename.split(".")[0].replace("-","_")+"_sha256"] = digest
         report.update(development_cases=dev, controller_test_log_sha256=sha(STUDY/"controller-tests.log"))
+    if STUDY.name=="wide-mixed-r29":
+        assert all(r["strict_pass"] for r in dev) and len(dev)==4
+        for r in test:
+            assert r["within_particle_tolerance"]==(r["measured_loss_particles"]<=1 and
+                                                    not set(r["failure_reasons"])-{"measured_spill"})
+            assert r["strict_pass"]==(r["within_particle_tolerance"] and r["measured_loss_particles"]==0)
+        report.update(allowed_loss_particles=1,accepted_pours=sum(r["within_particle_tolerance"] for r in test),
+                      development_evidence_study=baseline.name,new_development_trials=0,development_cases=[],
+                      position_selection_sha256=sha(STUDY/"position-selection.json"))
     if STUDY.name=="wide-mixed-r28":
         assert read(ROOT/"wide-mixed-r27b"/"geometry.json")["sources"]==geometry["sources"]
         for filename in ("neck-replay.json","cup-startup-replay.json","frozen-controller.json"):

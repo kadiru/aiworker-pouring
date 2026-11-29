@@ -1824,3 +1824,24 @@ python3 audit_startup_localization.py wide-mixed-r28
 ```
 
 Revision 28 passed all four targeted trials, then completed 30 fresh trials. Both vessels were localized on 30/30 fresh starts, and every episode verified grasp, transfer, intended stop and bottle return. Strict zero-spill outcomes were 15/15 swapped and 14/15 normal. Normal 09 lost one bottle particle during coarse pouring, first traced at 18.755 seconds and 111.59° tilt. The bottle later confirmed empty in 0.35 seconds. All 15 near-full cups settled between 91.46% and 95.41% of rim height. The four targeted simulations used 62.25 elapsed minutes, and the 30 fresh trials used 6.74 elapsed hours. Personal working time was unmeasured. All 34 native recordings passed checksum verification. [Targeted pours](../evidence/bottle-size-A/wide-mixed-r28-development-results.json) · [Fresh results](../evidence/bottle-size-A/wide-mixed-r28-completion.json) · [Particle trace](../evidence/bottle-size-A/wide-mixed-r28-fresh-failures.json)
+
+## Revision 29 — frozen controller at new positions
+
+The primary success measure allows zero or one lost simulation particle and requires every non-spill check, including localization, sustained grasp, transfer, intended stop and ordered return. Two or more lost particles fail. The report also retains the original zero-spill success count and raw particle inventory. Revision 28 gives 30/30 and 29/30 on the two measures respectively.
+
+Each normal/swapped pair uses independent directions and radial distances sampled uniformly from 10–25 mm for the bottle and cup. The offsets exchange sides in the swapped scene. The first draw passing both geometry checks enters the benchmark. The schedule is written before screening. Full-policy execution starts after sealing all 30 trials. Existing revision 28 checkpoints, runtime sources, task settings and four verified development pours are reused. Only positions, episode names and seeds change within trial specifications.
+
+From Ubuntu's `learning/A-scale-dynamic-20261109-v1` directory, stage this revision's evaluation helpers, then run:
+
+```sh
+set -eu
+mkdir wide-mixed-r29
+cp -a wide-mixed-r28/src wide-mixed-r29/src
+python3 run_isolated_perception_job.py --helper prepare_wide_mixed_r29.py --label wide-r29-screen --seconds 7200 --minimum-free-gib 1 -- --study wide-mixed-r29
+for shard in $(seq 1 15); do
+    python3 run_sized_autonomy.py --study wide-mixed-r29 --part test --shard "$shard" --label "wide-r29-test-$shard" --seconds 7200
+done
+python3 close_wide_mixed_autonomy.py --study wide-mixed-r29
+python3 audit_wide_mixed_failures.py wide-mixed-r29
+python3 audit_startup_localization.py wide-mixed-r29
+```

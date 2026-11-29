@@ -185,9 +185,10 @@ def main():
                                           "wide-mixed-r4","wide-mixed-r5","wide-mixed-r6","wide-mixed-r7",
                                           "wide-mixed-r7b","wide-mixed-r8","wide-mixed-r9","wide-mixed-r9b",
                                           "wide-mixed-r10","wide-mixed-r10b","wide-mixed-r11","wide-mixed-r12",
-                                          "wide-mixed-r13","wide-mixed-r13b", "wide-mixed-r14", "wide-mixed-r15", "wide-mixed-r16", "wide-mixed-r17", "wide-mixed-r18", "wide-mixed-r19", "wide-mixed-r20", "wide-mixed-r21", "wide-mixed-r22", "wide-mixed-r23", "wide-mixed-r24", "wide-mixed-r25", "wide-mixed-r26", "wide-mixed-r27", "wide-mixed-r27b", "wide-mixed-r28"),
+                                          "wide-mixed-r13","wide-mixed-r13b", "wide-mixed-r14", "wide-mixed-r15", "wide-mixed-r16", "wide-mixed-r17", "wide-mixed-r18", "wide-mixed-r19", "wide-mixed-r20", "wide-mixed-r21", "wide-mixed-r22", "wide-mixed-r23", "wide-mixed-r24", "wide-mixed-r25", "wide-mixed-r26", "wide-mixed-r27", "wide-mixed-r27b", "wide-mixed-r28", "wide-mixed-r29"),
                         default="sized-autonomy")
     args=parser.parse_args()
+    assert args.study!="wide-mixed-r29" or args.part=="test"
     assert args.part=="test" or args.shard is None
     if args.resume_interrupted:
         assert args.part=="test" and args.shard is not None
@@ -200,7 +201,7 @@ def main():
         study = ROOT/args.study
         plan = read(study/"plan.json")
         study_local = plan.get("study_local_recordings", False)
-        use_shared = args.study in ("wide-mixed-r15","wide-mixed-r16", "wide-mixed-r17", "wide-mixed-r18", "wide-mixed-r19", "wide-mixed-r20", "wide-mixed-r21", "wide-mixed-r22", "wide-mixed-r23", "wide-mixed-r24", "wide-mixed-r25", "wide-mixed-r26", "wide-mixed-r27", "wide-mixed-r27b","wide-mixed-r28") or args.shard in plan.get("shared_recording_shards", ())
+        use_shared = args.study in ("wide-mixed-r15","wide-mixed-r16", "wide-mixed-r17", "wide-mixed-r18", "wide-mixed-r19", "wide-mixed-r20", "wide-mixed-r21", "wide-mixed-r22", "wide-mixed-r23", "wide-mixed-r24", "wide-mixed-r25", "wide-mixed-r26", "wide-mixed-r27", "wide-mixed-r27b","wide-mixed-r28","wide-mixed-r29") or args.shard in plan.get("shared_recording_shards", ())
         output_root = study/"recordings" if study_local and not use_shared else OUTPUT
         live_storage_floor = 0
         if "storage_recording_upper_bytes" in plan:
@@ -268,8 +269,10 @@ def run(args,original,gpu_query,before,output_root,live_storage_floor):
         assert args.shard is None
     assert candidates.keys() <= {r["name"] for r in geometry["cases"] if r["passed"]}
     if args.part=="test":
-        dev=read(study/"development-results.json")
-        assert dev["plan_sha256"]==sha(study/"plan.json") and dev["completed"]==len(plan["development"])
+        from close_wide_mixed_autonomy import development_evidence
+        baseline=development_evidence(study,plan)
+        dev=read(baseline/"development-results.json")
+        assert dev["plan_sha256"]==sha(baseline/"plan.json") and dev["completed"]==len(plan["development"])
         required = "strict_pass" if plan.get("development_requires_strict_zero") else "within_particle_tolerance"
         assert all(r[required] for r in dev["cases"]), "Development verification failed"
         if "development_empty_lag_limit_s" in plan:
