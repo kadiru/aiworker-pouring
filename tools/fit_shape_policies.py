@@ -46,7 +46,12 @@ def select():
         spec=read(path.parent/"parameters.json")
         if spec["study_split"]!="demo":continue
         m=read(path)
-        if m["grasp_verified"] and m["bottle_result"]["stop_reason"]==m["expected_stop"] and m["bottle_result"]["cup_ml"]>spec["cup_initial_ml"]+2:
+        final=m["bottle_result"]
+        quantum=spec["spacing"]**3*1e6
+        loss=round(max(m["spill"]["final_outside_ml"],m["spill"]["ever_table_ml"])/quantum)
+        attained=(final["cup_fill_fraction"]>=.9 if m["expected_stop"]=="cup_near_full" else final["bottle_ml"]<=2*quantum)
+        if (m["grasp_verified"] and m["policy"]["done"] and final["stop_reason"]==m["expected_stop"]
+                and final["cup_ml"]>spec["cup_initial_ml"]+2 and attained and loss<=2):
             train.append(path.parent)
     return train,valid
 

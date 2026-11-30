@@ -3,7 +3,6 @@ import json
 import math
 from collections import Counter
 from pathlib import Path
-from statistics import mean
 
 
 def read(path):
@@ -37,6 +36,9 @@ def score(folder):
     assert not m["scene"]["bottle_kinematic"] and m["scene"]["bottle_gravity_enabled"] and not m["scene"]["bottle_attachment_joints"]
     return dict(name=spec["name"],architecture=Path(spec["shape_policy"]).stem,shape=spec["bottle_shape"],swapped=spec["swapped"],
         expected_stop=target,actual_stop=stop["stop_latched"] if stop else None,checks=checks,
+        physically_supported_stop=bool(stop_row and stop_row["grasp_verified"] and checks["stop"]
+            and checks["delivered"] and checks["reached_goal"]),
+        stop_before_verified_grasp=bool(stop_row and not stop_row["grasp_verified"]),
         failures=[k for k,v in checks.items() if not v],strict=all(checks.values()) and spill==0,
         accepted=all(checks.values()) and spill<=2,lost_particles=spill,delivered_ml=delivered,
         final_height_fraction=final["cup_fill_fraction"],final_source_ml=final["bottle_ml"],placement_distance_m=side_distance,
@@ -61,7 +63,9 @@ def main():
     for arch in ("flat","routed"):
         r=[v for v in found.values() if v["architecture"]==arch]
         summary[arch]=dict(attempts=len(r),verified_grasps=sum(x["checks"]["grasp"] for x in r),
-            meaningful_transfers=sum(x["checks"]["delivered"] for x in r),correct_stop=sum(x["checks"]["stop"] for x in r),
+            meaningful_transfers=sum(x["checks"]["delivered"] for x in r),matched_stop_reason=sum(x["checks"]["stop"] for x in r),
+            physically_supported_stops=sum(x["physically_supported_stop"] for x in r),
+            stops_before_verified_grasp=sum(x["stop_before_verified_grasp"] for x in r),
             strict=sum(x["strict"] for x in r),accepted=sum(x["accepted"] for x in r),
             spilled_particles=sum(x["lost_particles"] for x in r),failures=dict(Counter(k for x in r for k in x["failures"])))
     pairs=[(found[k[:-4]+"flat"],found[k[:-4]+"routed"]) for k in wanted if k.endswith("flat")]
