@@ -1,8 +1,10 @@
 # AIWorker — Pouring & Al-Jazari — Status
 
-Updated: November 29, 2026 (America/Los_Angeles).
+Updated: November 30, 2026 (America/Los_Angeles).
 
 For the illustrated pouring cycle, control architecture, study comparisons and a runnable offline example, start with the [project guide](README.md).
+
+**Revision 31c passed 27/30 fresh autonomous Isaac Sim pours (90%) under the inclusive two-particle rule, up from 24/30 (80%) in the preceding fresh batch.** All 15 normal placements passed without loss. Swapped placements passed 12/15, including 11 with zero loss and swapped 10 with two particles lost. Across the entire batch, 26/30 succeeded with zero spill. Swapped 07 and 12 confirmed the cup but timed out on the bottle before grasp. Swapped 14 emptied and returned the bottle with zero loss; RGB and color disagreed by 3.72 percentage points against a 3.50-point agreement limit. All seven tall-bottle empty stops confirmed within 1.15 seconds. The 30 fresh trials took 6.29 elapsed evaluation hours on the 4070. Next, replay the two swapped bottle starts and the swapped 14 color estimate with the pouring motion frozen. [Fresh results](evidence/bottle-size-A/wide-mixed-r31c-completion.json) · [Startup audit](evidence/bottle-size-A/wide-mixed-r31c-fresh-startup.json) · [Failure traces](evidence/bottle-size-A/wide-mixed-r31c-fresh-failures.json)
 
 **Revision 31c recovered all six previously failed starts in live simulation and completed all six pours with zero spill.** Normal 12 settled at 95.91% cup height after a confirmed near-full stop. Four targets stopped empty and two near full. The 30 fresh placements are now admitted. [Targeted results](evidence/bottle-size-A/wide-mixed-r31c-development-results.json) · [Geometry](evidence/bottle-size-A/wide-mixed-r31c-geometry.json)
 
