@@ -68,6 +68,31 @@ def initial_points(spec):
         if spec.get('calibration_only') and spec.get('calibration_motion') and not spec.get('policy_evaluation'):
             return np.empty((0,3),dtype=np.float32)
         raise ValueError('An empty initial bottle is supported only by authored motion calibration')
+    if spec.get('bottle_shape','straight') != 'straight':
+        if count < 1 or not cross:
+            raise ValueError('Invalid shaped bottle seed')
+        rings = np.asarray(profile)
+        layers = []
+        remaining = count
+        for z in np.arange(rings[0,0]+2*spacing, rings[-1,0]-2*spacing, spacing):
+            # Leave clearance to every wall section touching this particle layer.
+            local = [z-spacing,z,z+spacing]
+            local.extend(h for h in rings[:,0] if z-spacing<h<z+spacing)
+            radius = np.interp(local,rings[:,0],rings[:,1]).min()*math.cos(math.pi/SIDES)-2*spacing
+            if radius <= 0:
+                continue
+            grid = np.arange(-int(radius/spacing),int(radius/spacing)+1)*spacing
+            x,y = np.meshgrid(grid,grid)
+            inside = x*x+y*y < radius*radius
+            xy = np.column_stack((x[inside],y[inside]))
+            order = np.argsort((xy**2).sum(axis=1),kind='stable')[:remaining]
+            layers.append(np.column_stack((xy[order],np.full(len(order),z))))
+            remaining -= len(order)
+            if remaining == 0:
+                points = np.vstack(layers).astype(np.float32)
+                points[:,0] += START_X
+                return points
+        raise ValueError('Initial inventory exceeds usable shaped bottle volume')
     pts = np.array([[*cross[i%len(cross)], profile[0][0]+2*spacing+(i//len(cross))*spacing]
                     for i in range(count)], dtype=np.float32)
     if pts[:,2].max() > profile[1][0] - spacing:
@@ -169,7 +194,7 @@ class Pour:
         self.cup_profile = cup_profile(spec)
         self.cup_geometry = cup_geometry(spec)
         self.bottle_profile = profile_for(spec)
-        self.bottle_geometry = declared_geometry(spec) if spec.get('bottle_size_autonomy') else None
+        self.bottle_geometry = declared_geometry(spec) if (spec.get('bottle_size_autonomy') or spec.get('bottle_shape','straight')!='straight') else None
         self.points = initial_points(spec)
         self.position, self.orientation = _vessel(stage,'/World/Bottle',self.bottle_profile,bottle_glass,True,
                                                    bottle_geometry=self.bottle_geometry)

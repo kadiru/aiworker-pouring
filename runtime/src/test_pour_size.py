@@ -11,6 +11,27 @@ class SizeTests(unittest.TestCase):
         self.assertEqual(cup_profile({}), CUP)
         self.assertAlmostEqual(capacity_ml(CUP), CAPACITY_ML, places=12)
 
+    def test_shoulder_curvature_changes_retention_geometry_with_shared_grip(self):
+        previous = None
+        for shape in ("straight", "round_shoulder", "bulb_flask"):
+            spec = dict(bottle=True, bottle_shape=shape, spacing=.0018, initial_ml=60.)
+            geometry = declared_geometry(spec)
+            rings = np.array(geometry["profile"])
+            self.assertAlmostEqual(np.interp(.048,rings[:,0],rings[:,1]), .025)
+            self.assertTrue(np.allclose(rings[-1], [.135,.009]))
+            self.assertAlmostEqual(geometry["outer_body_diameter_m"],2*(rings[:,1].max()+.0024))
+            steepest = (-np.diff(rings[:,1])/np.diff(rings[:,0])).max()
+            if previous is not None:
+                self.assertGreater(steepest, previous)
+            previous = steepest
+            seed=initial_points(spec)-[START_X,0.,0.]
+            self.assertTrue(vessel_mask(seed,rings).all())
+            self.assertEqual(len(seed),round(60./.0018**3/1e6))
+        with self.assertRaises(ValueError):
+            initial_points(dict(spec,initial_ml=900.))
+        with self.assertRaises(ValueError):
+            profile_for(dict(spec,bottle_shape="unknown"))
+
     def test_grid_containment_and_independent_capacity_scaling(self):
         for h in (.9,1.,1.1):
             for d in (.9,1.,1.1):

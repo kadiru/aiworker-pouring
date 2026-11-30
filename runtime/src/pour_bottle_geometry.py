@@ -5,6 +5,14 @@ import numpy as np
 
 
 BOTTLE = ((.004, .025), (.082, .025), (.107, .009), (.135, .009))
+# Ring heights and inner radii. All shapes share the working grip and mouth.
+BOTTLE_PROFILES = {
+    "straight": BOTTLE,
+    "round_shoulder": ((.004,.025),(.065,.025),(.077,.029),(.089,.032),(.101,.030),
+                       (.109,.026),(.116,.018),(.122,.009),(.135,.009)),
+    "bulb_flask": ((.004,.025),(.065,.025),(.073,.034),(.084,.040),(.095,.042),
+                   (.104,.041),(.111,.036),(.116,.029),(.119,.019),(.121,.009),(.135,.009)),
+}
 WALL = .0024
 GRASP_Z = .048
 FIXED_BAND_TOP = .065
@@ -12,17 +20,21 @@ SIDES = 20
 BASE_MASS = .18
 
 
-def resized_profile(height_scale, diameter_scale):
+def resized_profile(height_scale, diameter_scale, shape="straight"):
     h, d = float(height_scale), float(diameter_scale)
     if not (math.isfinite(h) and math.isfinite(d) and .85 <= h <= 1.15 and .9 <= d <= 1.):
         raise ValueError("Bottle height must be in [0.85, 1.15] and diameter in [0.90, 1.00]")
-    lip = BOTTLE[-1][0]
+    if shape not in BOTTLE_PROFILES:
+        raise ValueError(f"Unknown bottle shape {shape!r}")
+    profile = BOTTLE_PROFILES[shape]
+    lip = profile[-1][0]
     ratio = (lip*h-FIXED_BAND_TOP)/(lip-FIXED_BAND_TOP)
     return tuple((z if z <= FIXED_BAND_TOP else FIXED_BAND_TOP+(z-FIXED_BAND_TOP)*ratio,
-                  r*d if r == BOTTLE[0][1] else r) for z, r in BOTTLE)
+                  r if r == profile[-1][1] else r*d) for z, r in profile)
 
 
 def profile_for(spec):
+    shape = spec.get("bottle_shape", "straight")
     height = spec.get("bottle_height_scale", 1.)
     diameter = spec.get("bottle_diameter_scale", 1.)
     if spec.get("bottle_neck_scale", 1.) != 1.:
@@ -31,10 +43,12 @@ def profile_for(spec):
         required = ("bottle", "robot", "policy_evaluation", "size_autonomy_prefill")
         if not all(spec.get(k) for k in required):
             raise ValueError("Resized bottles require a size-aware autonomous robot fixture")
-        return resized_profile(height, diameter)
+        return resized_profile(height, diameter, shape)
     if height != 1. or diameter != 1.:
         raise ValueError("Bottle scaling requires the size-aware autonomy fixture")
-    return BOTTLE
+    if shape != "straight" and (not spec.get("bottle") or spec.get("robot")):
+        raise ValueError("A shaped bottle requires a bottle bench or a size-aware robot fixture")
+    return resized_profile(1., 1., shape) if shape != "straight" else BOTTLE
 
 
 def profile_volume(profile):
@@ -86,6 +100,6 @@ def moments(profile, thickness=WALL, sides=SIDES, density=1.):
 def declared_geometry(spec):
     profile = profile_for(spec)
     return dict(profile=[list(ring) for ring in profile], lip_height_m=profile[-1][0],
-                outer_body_diameter_m=2*(profile[0][1]+WALL),
+                outer_body_diameter_m=2*(max(r for _,r in profile)+WALL),
                 grasp_height_m=GRASP_Z, capacity_geometric_ml=profile_volume(profile)*1e6,
                 **moments(profile, density=BASE_MASS/shell_volume(BOTTLE)))

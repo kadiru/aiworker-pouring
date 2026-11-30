@@ -1,5 +1,6 @@
 """Camera-visible vessel appearance, authored independently of the physics shapes."""
 import math
+import numpy as np
 from pxr import Gf, Sdf, UsdGeom, UsdShade
 
 PRESETS = {
@@ -12,8 +13,7 @@ PRESETS = {
 def band(stage, vessel, profile, low, high, material):
     points = []
     for z in (low, high):
-        radius = profile[0][1] + (profile[1][1]-profile[0][1]) * (
-            z-profile[0][0]) / (profile[1][0]-profile[0][0]) + .00252
+        radius = np.interp(z, *zip(*profile)) + .00252
         for i in range(20):
             angle = 2*math.pi*i/20
             points.append((radius*math.cos(angle), radius*math.sin(angle), z))
