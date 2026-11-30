@@ -1,0 +1,2003 @@
+{
+  "part": "development",
+  "plan_sha256": "8f62a00da7b1c01021d91c1d17fc33a8df8d140bff478464ec8ea5093e366bac",
+  "planned": 6,
+  "completed": 6,
+  "strict_passes": 6,
+  "tolerance_passes": 6,
+  "cases": [
+    {
+      "name": "SA_A_wide_mixed_r31c_development_00_swap",
+      "status": "complete",
+      "path": "/home/kadir/aiworker-pouring-4070/outputs/size-autonomy/wide-r31c-dev/20261130T055419Z/001-SA_A_wide_mixed_r31c_development_00_swap-562193",
+      "expected_stop": "bottle_empty",
+      "checkpoint_sha256": "1d090acb88e23cd39363a0412ec16a83961733d94aceddd32d4982aca6cd483b",
+      "source_initial_ml": 28.0,
+      "cup_initial_ml": 9.296208,
+      "cup_world": [
+        0.49632759408816707,
+        -0.2957694965548648,
+        1.04
+      ],
+      "source_xy": [
+        0.1165211354465241,
+        -0.00809931976605589
+      ],
+      "grasp_verified": true,
+      "visual_grasp_confirmed": true,
+      "grasp_attempts": 1,
+      "sustained_grasp_fraction": 0.9634888438133874,
+      "delivered_to_cup_ml": 27.999432,
+      "cup_final_ml": 37.29564,
+      "cup_surface_height_fraction": 0.7822060320112428,
+      "cup_nominal_inventory_fraction": 0.7027472527472527,
+      "source_remaining_ml": 0.0,
+      "stop_reason": "bottle_empty",
+      "final_outside_ml": 0.0,
+      "ever_below_worktop_ml": 0.0,
+      "peak_nonairborne_outside_ml": 0.0,
+      "zero_spill": true,
+      "policy_completed": true,
+      "completed_return_release_sequence": true,
+      "surface_goal_zero_spill_success": true,
+      "legacy_inventory_zero_spill_success": true,
+      "teacher_fallback": false,
+      "gates": [],
+      "sim_seconds": 35.705,
+      "wall_seconds": 792.59,
+      "stop_prediction": {
+        "t": 27.754999998775627,
+        "mode": "Returning upright",
+        "stop_latched": "bottle_empty",
+        "grasp_stage": "ready",
+        "grasp_attempt": 1,
+        "visual_grasp_confirmed": true,
+        "confirmation_votes": 6,
+        "source_xy": [
+          0.5047204321064762,
+          -0.17963025473264643
+        ],
+        "grasp_check": {
+          "neck_uv": [
+            234.9481148994349,
+            100.15961994049805
+          ],
+          "expected_uv": [
+            234.23640906392833,
+            99.02554894899541
+          ],
+          "score": 0.7203435301780701,
+          "moved": true,
+          "follows": true,
+          "follow_radius_px": 15.692052258949532,
+          "finger_obstruction": true,
+          "arm_lift_m": 0.04220797407859678
+        },
+        "localization_consensus": {
+          "elapsed": 0.3500000000000003,
+          "cup": {
+            "uv": [
+              365.7045711941189,
+              548.0089560614692
+            ]
+          },
+          "source": {
+            "uv": [
+              232.7579228152266,
+              143.14135373221575
+            ],
+            "votes": 8,
+            "anchor_score": 0.7277971565723419,
+            "median_score": 0.7259186565876007
+          }
+        },
+        "approach_tracking": {
+          "max_joint_error_rad": 0.0020144023039813923,
+          "arrived": true,
+          "elapsed": 2.049999999999959
+        },
+        "source_watchdog": {
+          "visual_presence_eligible": true,
+          "encoder_hold": true,
+          "lost_age_s": null,
+          "ambiguous_empty_age_s": null,
+          "cap_age_s": 1.4000000000007162,
+          "active_age_s": 23.450000000004998
+        },
+        "return_planning_error": null,
+        "side_return_plan": {
+          "side": "left",
+          "placement_xy": [
+            0.4963212973680234,
+            -0.11557931285486522
+          ],
+          "cup_xy": [
+            0.4963212973680234,
+            -0.2955793128548652
+          ],
+          "offset_m": 0.18,
+          "simultaneous_uprighting": true,
+          "upright_seconds": 2.4,
+          "early_lift_arc": true,
+          "max_planned_joint_step_rad": 0.05621899531253238,
+          "minimum_carried_bottom_above_rim_m": 0.011999999999999969,
+          "rejected_candidates": []
+        },
+        "cup_xy": [
+          0.4963212973680234,
+          -0.2955793128548652
+        ],
+        "cup_predicted_fraction": 0.7519501997435307,
+        "surface_geometry_fraction": 0.7602641966170012,
+        "cup_level_camera": "cup_detail",
+        "source_presence_model": "wrist_presence_cnn",
+        "sized_cup_perception": {
+          "track_valid": true,
+          "track_reason": "tracked",
+          "raw": {
+            "rgb": 0.7740381134477774,
+            "color": 0.7602641966170011
+          },
+          "filtered": {
+            "rgb": 0.7519501997435307,
+            "color": 0.7602641966170012
+          },
+          "valid": true,
+          "disagreement": 0.008313996873470453,
+          "agreement": true,
+          "guard_filtered": {
+            "rgb": 0.7744092046324196,
+            "color": 0.7602641966170012
+          },
+          "calibrated_brake_level": 0.7602641966170012,
+          "rgb_height_phase": "draining"
+        },
+        "settled_prediction": null,
+        "empty_views": {
+          "raw_empty": 0.0005237791920080781,
+          "raw_present": 0.9908187985420227,
+          "aligned_empty": 2.447761107760016e-05,
+          "aligned_present": 0.8769816160202026,
+          "fused_present": 0.9908187985420227,
+          "encoder_hold": true,
+          "wrist_crop_empty": 0.9766164422035217,
+          "wrist_present": 1.0
+        },
+        "source_localization_score": 0.7255565643310546,
+        "cup_localization_score": 0.9927912950515747,
+        "source_localization_method": "neck_and_body",
+        "empty_confirmation_method": "drain_dwell",
+        "visual_flow_fraction_s": 0.0,
+        "empty_probability": 0.9766164422035217,
+        "source_present_probability": 1.0,
+        "estimated_tilt_from_joints": 130.94554942457722,
+        "physical_confirmation_votes": 6,
+        "visual_confirmation_window": [
+          true,
+          true,
+          true,
+          true,
+          true,
+          true
+        ],
+        "slow_empty_votes": 24,
+        "cap_dwell_seconds": 1.4000000000007162,
+        "tall_empty_votes": null,
+        "tall_empty_wrist_votes": null,
+        "tall_empty_view": null,
+        "own_pour_phase_deg": 131.0,
+        "fill_mode": "coarse",
+        "pause_count": 0,
+        "trim_goal": null,
+        "trim_cap_deg": 95.0,
+        "delta_clamped": false,
+        "done_probability": 0.0
+      },
+      "cup_size": [
+        0.9,
+        0.9
+      ],
+      "peak_height": 0.7834094030405169,
+      "measured_loss_particles": 0,
+      "ordered_return": true,
+      "side_return": {
+        "side": "left",
+        "placement_xy": [
+          0.4963212973680234,
+          -0.11557931285486522
+        ],
+        "cup_xy": [
+          0.4963212973680234,
+          -0.2955793128548652
+        ],
+        "offset_m": 0.18,
+        "simultaneous_uprighting": true,
+        "upright_seconds": 2.4,
+        "early_lift_arc": true,
+        "max_planned_joint_step_rad": 0.05621899531253238,
+        "minimum_carried_bottom_above_rim_m": 0.011999999999999969,
+        "rejected_candidates": []
+      },
+      "perception_at_stop": {
+        "track_valid": true,
+        "track_reason": "tracked",
+        "raw": {
+          "rgb": 0.7740381134477774,
+          "color": 0.7602641966170011
+        },
+        "filtered": {
+          "rgb": 0.7519501997435307,
+          "color": 0.7602641966170012
+        },
+        "valid": true,
+        "disagreement": 0.008313996873470453,
+        "agreement": true,
+        "guard_filtered": {
+          "rgb": 0.7744092046324196,
+          "color": 0.7602641966170012
+        },
+        "calibrated_brake_level": 0.7602641966170012,
+        "rgb_height_phase": "draining"
+      },
+      "recording_bytes": 202199693,
+      "recording_sha256": "76f777c73b21a4f6854be5c90532e7d35cd1506ea6b20c29e35e183bee205886",
+      "layout_family": 0,
+      "pair_index": 0,
+      "swapped": true,
+      "bottle_size": [
+        0.925,
+        1.0
+      ],
+      "source_localization_method": "neck_and_body",
+      "neck_fallback_frames": 0,
+      "empty_confirmation_method": "drain_dwell",
+      "first_zero_source_s": 25.855,
+      "empty_confirmation_lag_s": 1.9,
+      "source_at_stop_ml": 0.0,
+      "tall_empty_votes_at_stop": null,
+      "tall_empty_wrist_votes_at_stop": null,
+      "tall_empty_view_at_stop": null,
+      "bottle_geometry": {
+        "profile": [
+          [
+            0.004,
+            0.025
+          ],
+          [
+            0.07954107142857143,
+            0.025
+          ],
+          [
+            0.100925,
+            0.009
+          ],
+          [
+            0.12487500000000001,
+            0.009
+          ]
+        ],
+        "lip_height_m": 0.12487500000000001,
+        "outer_body_diameter_m": 0.0548,
+        "grasp_height_m": 0.048,
+        "capacity_geometric_ml": 172.398311358384,
+        "volume_m3": 4.818733739375607e-05,
+        "mass_kg": 0.17097188559430185,
+        "center_of_mass_m": [
+          0.0,
+          0.0,
+          0.044950793132329386
+        ],
+        "diagonal_inertia_kg_m2": [
+          0.0002584138597258596,
+          0.0002584138597258596,
+          9.237205145147004e-05
+        ]
+      },
+      "bottle_authored_mass_properties": {
+        "mass_kg": 0.17097188532352448,
+        "center_of_mass_m": [
+          0.0,
+          0.0,
+          0.04495079442858696
+        ],
+        "diagonal_inertia_kg_m2": [
+          0.0002584138710517436,
+          0.0002584138710517436,
+          9.237205085810274e-05
+        ]
+      },
+      "failure_reasons": [],
+      "strict_pass": true,
+      "within_particle_tolerance": true
+    },
+    {
+      "name": "SA_A_wide_mixed_r31c_development_04_swap",
+      "status": "complete",
+      "path": "/home/kadir/aiworker-pouring-4070/outputs/size-autonomy/wide-r31c-dev/20261130T055419Z/002-SA_A_wide_mixed_r31c_development_04_swap-180370",
+      "expected_stop": "bottle_empty",
+      "checkpoint_sha256": "8516ec8764ef42c424656ff4cdd42c49622b7a37a1543bea56ba739590b9fa3b",
+      "source_initial_ml": 28.0,
+      "cup_initial_ml": 13.565232,
+      "cup_world": [
+        0.5023884563813542,
+        -0.3340603870237367,
+        1.04
+      ],
+      "source_xy": [
+        0.11108254409793887,
+        -0.07036197352865901
+      ],
+      "grasp_verified": true,
+      "visual_grasp_confirmed": true,
+      "grasp_attempts": 1,
+      "sustained_grasp_fraction": 0.9655172413793104,
+      "delivered_to_cup_ml": 27.999431999999995,
+      "cup_final_ml": 41.56466399999999,
+      "cup_surface_height_fraction": 0.6521841890671664,
+      "cup_nominal_inventory_fraction": 0.5709431868131868,
+      "source_remaining_ml": 0.0,
+      "stop_reason": "bottle_empty",
+      "final_outside_ml": 0.0,
+      "ever_below_worktop_ml": 0.0,
+      "peak_nonairborne_outside_ml": 0.0,
+      "zero_spill": true,
+      "policy_completed": true,
+      "completed_return_release_sequence": true,
+      "surface_goal_zero_spill_success": true,
+      "legacy_inventory_zero_spill_success": true,
+      "teacher_fallback": false,
+      "gates": [],
+      "sim_seconds": 35.705,
+      "wall_seconds": 796.55,
+      "stop_prediction": {
+        "t": 27.754999998775627,
+        "mode": "Returning upright",
+        "stop_latched": "bottle_empty",
+        "grasp_stage": "ready",
+        "grasp_attempt": 1,
+        "visual_grasp_confirmed": true,
+        "confirmation_votes": 6,
+        "source_xy": [
+          0.5733950484451397,
+          -0.22380797082846876
+        ],
+        "grasp_check": {
+          "neck_uv": [
+            259.11363355621967,
+            128.23447645618998
+          ],
+          "expected_uv": [
+            258.29749179308254,
+            126.23479119374893
+          ],
+          "score": 0.7321889400482178,
+          "moved": true,
+          "follows": true,
+          "follow_radius_px": 15.692052258949532,
+          "finger_obstruction": true,
+          "arm_lift_m": 0.04197986393729991
+        },
+        "localization_consensus": {
+          "elapsed": 0.3500000000000003,
+          "cup": {
+            "uv": [
+              283.3394720289442,
+              589.0147853427463
+            ]
+          },
+          "source": {
+            "uv": [
+              255.61161957666562,
+              176.18910959875367
+            ],
+            "votes": 8,
+            "anchor_score": 0.7783624708652497,
+            "median_score": 0.7630061984062195
+          }
+        },
+        "approach_tracking": {
+          "max_joint_error_rad": 0.0021370332728092595,
+          "arrived": true,
+          "elapsed": 2.049999999999959
+        },
+        "source_watchdog": {
+          "visual_presence_eligible": true,
+          "encoder_hold": true,
+          "lost_age_s": null,
+          "ambiguous_empty_age_s": null,
+          "cap_age_s": 1.4000000000007162,
+          "active_age_s": 23.450000000004998
+        },
+        "return_planning_error": null,
+        "side_return_plan": {
+          "side": "left",
+          "placement_xy": [
+            0.5023735041186654,
+            -0.1542644051235355
+          ],
+          "cup_xy": [
+            0.5023735041186654,
+            -0.3342644051235355
+          ],
+          "offset_m": 0.18,
+          "simultaneous_uprighting": true,
+          "upright_seconds": 2.4,
+          "early_lift_arc": true,
+          "max_planned_joint_step_rad": 0.055772684601463896,
+          "minimum_carried_bottom_above_rim_m": 0.011999999999999823,
+          "rejected_candidates": []
+        },
+        "cup_xy": [
+          0.5023735041186654,
+          -0.3342644051235355
+        ],
+        "cup_predicted_fraction": 0.6613987025094619,
+        "surface_geometry_fraction": 0.6473148356737192,
+        "cup_level_camera": "cup_detail",
+        "source_presence_model": "wrist_presence_cnn",
+        "sized_cup_perception": {
+          "track_valid": true,
+          "track_reason": "tracked",
+          "raw": {
+            "rgb": 0.6614302844750852,
+            "color": 0.6482013850069981
+          },
+          "filtered": {
+            "rgb": 0.6613987025094619,
+            "color": 0.6473148356737192
+          },
+          "valid": true,
+          "disagreement": 0.014083866835742698,
+          "agreement": true
+        },
+        "settled_prediction": null,
+        "empty_views": {
+          "raw_empty": 0.02014935202896595,
+          "raw_present": 0.9885274171829224,
+          "aligned_empty": 6.491864041890949e-07,
+          "aligned_present": 0.1617163121700287,
+          "fused_present": 0.9885274171829224,
+          "encoder_hold": true,
+          "wrist_crop_empty": 0.9866277575492859,
+          "wrist_present": 1.0
+        },
+        "source_localization_score": 0.7695001065731049,
+        "cup_localization_score": 0.9623917937278748,
+        "source_localization_method": "neck_and_body",
+        "empty_confirmation_method": "drain_dwell",
+        "visual_flow_fraction_s": 0.003214003299203405,
+        "empty_probability": 0.9866277575492859,
+        "source_present_probability": 1.0,
+        "estimated_tilt_from_joints": 130.953395290987,
+        "physical_confirmation_votes": 6,
+        "visual_confirmation_window": [
+          true,
+          true,
+          true,
+          true,
+          true,
+          true
+        ],
+        "slow_empty_votes": 24,
+        "cap_dwell_seconds": 1.4000000000007162,
+        "tall_empty_votes": null,
+        "tall_empty_wrist_votes": null,
+        "tall_empty_view": null,
+        "own_pour_phase_deg": 131.0,
+        "fill_mode": "coarse",
+        "pause_count": 0,
+        "trim_goal": null,
+        "trim_cap_deg": 95.0,
+        "delta_clamped": false,
+        "done_probability": 0.0
+      },
+      "cup_size": [
+        1.0,
+        1.0
+      ],
+      "peak_height": 0.6534256661639484,
+      "measured_loss_particles": 0,
+      "ordered_return": true,
+      "side_return": {
+        "side": "left",
+        "placement_xy": [
+          0.5023735041186654,
+          -0.1542644051235355
+        ],
+        "cup_xy": [
+          0.5023735041186654,
+          -0.3342644051235355
+        ],
+        "offset_m": 0.18,
+        "simultaneous_uprighting": true,
+        "upright_seconds": 2.4,
+        "early_lift_arc": true,
+        "max_planned_joint_step_rad": 0.055772684601463896,
+        "minimum_carried_bottom_above_rim_m": 0.011999999999999823,
+        "rejected_candidates": []
+      },
+      "perception_at_stop": {
+        "track_valid": true,
+        "track_reason": "tracked",
+        "raw": {
+          "rgb": 0.6614302844750852,
+          "color": 0.6482013850069981
+        },
+        "filtered": {
+          "rgb": 0.6613987025094619,
+          "color": 0.6473148356737192
+        },
+        "valid": true,
+        "disagreement": 0.014083866835742698,
+        "agreement": true
+      },
+      "recording_bytes": 202739405,
+      "recording_sha256": "cda6c41bae1a641a84f81e46f7f900c736ca16b81e3c987e352ced0bccfa1e66",
+      "layout_family": 4,
+      "pair_index": 4,
+      "swapped": true,
+      "bottle_size": [
+        0.925,
+        1.0
+      ],
+      "source_localization_method": "neck_and_body",
+      "neck_fallback_frames": 0,
+      "empty_confirmation_method": "drain_dwell",
+      "first_zero_source_s": 25.855,
+      "empty_confirmation_lag_s": 1.9,
+      "source_at_stop_ml": 0.0,
+      "tall_empty_votes_at_stop": null,
+      "tall_empty_wrist_votes_at_stop": null,
+      "tall_empty_view_at_stop": null,
+      "bottle_geometry": {
+        "profile": [
+          [
+            0.004,
+            0.025
+          ],
+          [
+            0.07954107142857143,
+            0.025
+          ],
+          [
+            0.100925,
+            0.009
+          ],
+          [
+            0.12487500000000001,
+            0.009
+          ]
+        ],
+        "lip_height_m": 0.12487500000000001,
+        "outer_body_diameter_m": 0.0548,
+        "grasp_height_m": 0.048,
+        "capacity_geometric_ml": 172.398311358384,
+        "volume_m3": 4.818733739375607e-05,
+        "mass_kg": 0.17097188559430185,
+        "center_of_mass_m": [
+          0.0,
+          0.0,
+          0.044950793132329386
+        ],
+        "diagonal_inertia_kg_m2": [
+          0.0002584138597258596,
+          0.0002584138597258596,
+          9.237205145147004e-05
+        ]
+      },
+      "bottle_authored_mass_properties": {
+        "mass_kg": 0.17097188532352448,
+        "center_of_mass_m": [
+          0.0,
+          0.0,
+          0.04495079442858696
+        ],
+        "diagonal_inertia_kg_m2": [
+          0.0002584138710517436,
+          0.0002584138710517436,
+          9.237205085810274e-05
+        ]
+      },
+      "failure_reasons": [],
+      "strict_pass": true,
+      "within_particle_tolerance": true
+    },
+    {
+      "name": "SA_A_wide_mixed_r31c_development_07_normal",
+      "status": "complete",
+      "path": "/home/kadir/aiworker-pouring-4070/outputs/size-autonomy/wide-r31c-dev/20261130T055419Z/003-SA_A_wide_mixed_r31c_development_07_normal-910908",
+      "expected_stop": "bottle_empty",
+      "checkpoint_sha256": "c704dd6121e6605e9c5eecfc9de1c716d306ef6684e76da8ba29cc674bd29caa",
+      "source_initial_ml": 28.0,
+      "cup_initial_ml": 15.256512,
+      "cup_world": [
+        0.41725934929067665,
+        -0.09182803712118069,
+        1.04
+      ],
+      "source_xy": [
+        -0.2001825955052155,
+        -0.12482413973514064
+      ],
+      "grasp_verified": true,
+      "visual_grasp_confirmed": true,
+      "grasp_attempts": 1,
+      "sustained_grasp_fraction": 1.0,
+      "delivered_to_cup_ml": 27.999432,
+      "cup_final_ml": 43.255944,
+      "cup_surface_height_fraction": 0.614846008346679,
+      "cup_nominal_inventory_fraction": 0.5401591408591409,
+      "source_remaining_ml": 0.0,
+      "stop_reason": "bottle_empty",
+      "final_outside_ml": 0.0,
+      "ever_below_worktop_ml": 0.0,
+      "peak_nonairborne_outside_ml": 0.0,
+      "zero_spill": true,
+      "policy_completed": true,
+      "completed_return_release_sequence": true,
+      "surface_goal_zero_spill_success": true,
+      "legacy_inventory_zero_spill_success": true,
+      "teacher_fallback": false,
+      "gates": [],
+      "sim_seconds": 31.255,
+      "wall_seconds": 710.24,
+      "stop_prediction": {
+        "t": 23.354999998773376,
+        "mode": "Returning upright",
+        "stop_latched": "bottle_empty",
+        "grasp_stage": "ready",
+        "grasp_attempt": 1,
+        "visual_grasp_confirmed": true,
+        "confirmation_votes": 6,
+        "source_xy": [
+          0.5425768176979704,
+          -0.2926805175796186
+        ],
+        "grasp_check": {
+          "neck_uv": [
+            169.05339944299251,
+            114.16852595319051
+          ],
+          "expected_uv": [
+            168.02227578685878,
+            110.58468938119344
+          ],
+          "score": 0.8633705973625183,
+          "moved": true,
+          "follows": true,
+          "follow_radius_px": 15.692052258949532,
+          "finger_obstruction": true,
+          "arm_lift_m": 0.04185904029099863
+        },
+        "localization_consensus": {
+          "elapsed": 0.4500000000000003,
+          "cup": {
+            "uv": [
+              610.4188338385688,
+              307.08293999565973
+            ]
+          },
+          "source": {
+            "uv": [
+              169.06144148598463,
+              164.70235310334297
+            ],
+            "votes": 8,
+            "anchor_score": 0.7487553954124451,
+            "median_score": 0.7478979766368866
+          }
+        },
+        "approach_tracking": {
+          "max_joint_error_rad": 0.0018979906234929955,
+          "arrived": true,
+          "elapsed": 2.0499999999999567
+        },
+        "source_watchdog": {
+          "visual_presence_eligible": true,
+          "encoder_hold": true,
+          "lost_age_s": null,
+          "ambiguous_empty_age_s": null,
+          "cap_age_s": null,
+          "active_age_s": 18.95000000000273
+        },
+        "return_planning_error": null,
+        "side_return_plan": {
+          "side": "right",
+          "placement_xy": [
+            0.41654077530145645,
+            -0.2714912807127365
+          ],
+          "cup_xy": [
+            0.41654077530145645,
+            -0.09149128071273649
+          ],
+          "offset_m": 0.18,
+          "simultaneous_uprighting": true,
+          "upright_seconds": 2.4,
+          "early_lift_arc": true,
+          "max_planned_joint_step_rad": 0.07769446098348787,
+          "minimum_carried_bottom_above_rim_m": 0.012427628236200902,
+          "rejected_candidates": []
+        },
+        "cup_xy": [
+          0.41654077530145645,
+          -0.09149128071273649
+        ],
+        "cup_predicted_fraction": 0.607744087857917,
+        "surface_geometry_fraction": 0.5921826299068593,
+        "cup_level_camera": "cup_detail",
+        "source_presence_model": "wrist_presence_cnn",
+        "sized_cup_perception": {
+          "track_valid": true,
+          "track_reason": "tracked",
+          "raw": {
+            "rgb": 0.6334181200282634,
+            "color": 0.5561180950384821
+          },
+          "filtered": {
+            "rgb": 0.607744087857917,
+            "color": 0.5921826299068593
+          },
+          "valid": true,
+          "disagreement": 0.015561457951057678,
+          "agreement": true,
+          "guard_filtered": {
+            "rgb": 0.6334181200282634,
+            "color": 0.5571826299068593
+          },
+          "calibrated_brake_level": 0.607744087857917,
+          "rgb_height_phase": "draining",
+          "draining_color_residual": 0.035
+        },
+        "settled_prediction": null,
+        "empty_views": {
+          "raw_empty": 0.9125762581825256,
+          "raw_present": 0.9839922785758972,
+          "aligned_empty": 0.020171210169792175,
+          "aligned_present": 0.8350149989128113,
+          "fused_present": 0.9839922785758972,
+          "encoder_hold": true,
+          "wrist_crop_empty": 0.9554678201675415,
+          "wrist_present": 1.0,
+          "trained_wrist_empty": 0.9986883997917175
+        },
+        "source_localization_score": 0.7471075057983398,
+        "cup_localization_score": 1.0,
+        "source_localization_method": "neck_and_body",
+        "empty_confirmation_method": "trained_wrist",
+        "visual_flow_fraction_s": 0.011032441693591041,
+        "empty_probability": 0.9554678201675415,
+        "source_present_probability": 1.0,
+        "estimated_tilt_from_joints": 123.00287013434117,
+        "physical_confirmation_votes": 6,
+        "visual_confirmation_window": [
+          true,
+          true,
+          true,
+          true,
+          true,
+          true
+        ],
+        "slow_empty_votes": 0,
+        "cap_dwell_seconds": null,
+        "tall_empty_votes": 0,
+        "tall_empty_wrist_votes": 1,
+        "tall_empty_view": null,
+        "own_pour_phase_deg": 123.0,
+        "fill_mode": "coarse",
+        "pause_count": 0,
+        "trim_goal": null,
+        "trim_cap_deg": 95.0,
+        "delta_clamped": false,
+        "done_probability": 0.0
+      },
+      "cup_size": [
+        1.1,
+        1.0
+      ],
+      "peak_height": 0.617786366034318,
+      "measured_loss_particles": 0,
+      "ordered_return": true,
+      "side_return": {
+        "side": "right",
+        "placement_xy": [
+          0.41654077530145645,
+          -0.2714912807127365
+        ],
+        "cup_xy": [
+          0.41654077530145645,
+          -0.09149128071273649
+        ],
+        "offset_m": 0.18,
+        "simultaneous_uprighting": true,
+        "upright_seconds": 2.4,
+        "early_lift_arc": true,
+        "max_planned_joint_step_rad": 0.07769446098348787,
+        "minimum_carried_bottom_above_rim_m": 0.012427628236200902,
+        "rejected_candidates": []
+      },
+      "perception_at_stop": {
+        "track_valid": true,
+        "track_reason": "tracked",
+        "raw": {
+          "rgb": 0.6334181200282634,
+          "color": 0.5561180950384821
+        },
+        "filtered": {
+          "rgb": 0.607744087857917,
+          "color": 0.5921826299068593
+        },
+        "valid": true,
+        "disagreement": 0.015561457951057678,
+        "agreement": true,
+        "guard_filtered": {
+          "rgb": 0.6334181200282634,
+          "color": 0.5571826299068593
+        },
+        "calibrated_brake_level": 0.607744087857917,
+        "rgb_height_phase": "draining",
+        "draining_color_residual": 0.035
+      },
+      "recording_bytes": 177722565,
+      "recording_sha256": "3fd3c6defdb8013677b992f244bc684f8dbf8333505d8afc86d57713dd7e6175",
+      "layout_family": 2,
+      "pair_index": 7,
+      "swapped": false,
+      "bottle_size": [
+        1.075,
+        1.0
+      ],
+      "source_localization_method": "neck_and_body",
+      "neck_fallback_frames": 0,
+      "empty_confirmation_method": "trained_wrist",
+      "first_zero_source_s": 23.005,
+      "empty_confirmation_lag_s": 0.35,
+      "source_at_stop_ml": 0.0,
+      "tall_empty_votes_at_stop": 0,
+      "tall_empty_wrist_votes_at_stop": 1,
+      "tall_empty_view_at_stop": null,
+      "bottle_geometry": {
+        "profile": [
+          [
+            0.004,
+            0.025
+          ],
+          [
+            0.08445892857142857,
+            0.025
+          ],
+          [
+            0.113075,
+            0.009
+          ],
+          [
+            0.145125,
+            0.009
+          ]
+        ],
+        "lip_height_m": 0.145125,
+        "outer_body_diameter_m": 0.0548,
+        "grasp_height_m": 0.048,
+        "capacity_geometric_ml": 190.85940598255002,
+        "volume_m3": 5.327637052203442e-05,
+        "mass_kg": 0.18902811440569825,
+        "center_of_mass_m": [
+          0.0,
+          0.0,
+          0.052079918149506146
+        ],
+        "diagonal_inertia_kg_m2": [
+          0.00036052029053487797,
+          0.00036052029053487797,
+          0.00010011463708220823
+        ]
+      },
+      "bottle_authored_mass_properties": {
+        "mass_kg": 0.18902811408042908,
+        "center_of_mass_m": [
+          0.0,
+          0.0,
+          0.05207991972565651
+        ],
+        "diagonal_inertia_kg_m2": [
+          0.0003605202946346253,
+          0.0003605202946346253,
+          0.00010011463746195659
+        ]
+      },
+      "failure_reasons": [],
+      "strict_pass": true,
+      "within_particle_tolerance": true
+    },
+    {
+      "name": "SA_A_wide_mixed_r31c_development_12_normal",
+      "status": "complete",
+      "path": "/home/kadir/aiworker-pouring-4070/outputs/size-autonomy/wide-r31c-dev/20261130T055419Z/004-SA_A_wide_mixed_r31c_development_12_normal-568962",
+      "expected_stop": "cup_near_full",
+      "checkpoint_sha256": "47ca98b41f601d945b2d40beb7a3f4c1280b6b63583649ced320408512fc913a",
+      "source_initial_ml": 80.0,
+      "cup_initial_ml": 26.646407999999997,
+      "cup_world": [
+        0.422086739389642,
+        -0.15591479581327372,
+        1.04
+      ],
+      "source_xy": [
+        -0.15513990219805177,
+        -0.12575853408336748
+      ],
+      "grasp_verified": true,
+      "visual_grasp_confirmed": true,
+      "grasp_attempts": 1,
+      "sustained_grasp_fraction": 1.0,
+      "delivered_to_cup_ml": 26.658072,
+      "cup_final_ml": 53.30448,
+      "cup_surface_height_fraction": 0.9590670122819773,
+      "cup_nominal_inventory_fraction": 0.9039560439560438,
+      "source_remaining_ml": 53.339471999999994,
+      "stop_reason": "cup_near_full",
+      "final_outside_ml": 0.0,
+      "ever_below_worktop_ml": 0.0,
+      "peak_nonairborne_outside_ml": 0.017495999999999998,
+      "zero_spill": true,
+      "policy_completed": true,
+      "completed_return_release_sequence": true,
+      "surface_goal_zero_spill_success": true,
+      "legacy_inventory_zero_spill_success": true,
+      "teacher_fallback": false,
+      "gates": [],
+      "sim_seconds": 40.405,
+      "wall_seconds": 922.36,
+      "stop_prediction": {
+        "t": 32.45499999877739,
+        "mode": "Returning upright",
+        "stop_latched": "cup_near_full",
+        "grasp_stage": "ready",
+        "grasp_attempt": 1,
+        "visual_grasp_confirmed": true,
+        "confirmation_votes": 6,
+        "source_xy": [
+          0.5478171675078884,
+          -0.31150583936313603
+        ],
+        "grasp_check": {
+          "neck_uv": [
+            153.40198692541097,
+            156.0
+          ],
+          "expected_uv": [
+            153.70115680569785,
+            143.56245455602047
+          ],
+          "score": 0.6604564785957336,
+          "moved": true,
+          "follows": true,
+          "follow_radius_px": 15.692052258949532,
+          "finger_obstruction": true,
+          "arm_lift_m": 0.04201387058149142
+        },
+        "localization_consensus": {
+          "elapsed": 0.3500000000000003,
+          "cup": {
+            "uv": [
+              515.3444048563639,
+              357.20923784044055
+            ]
+          },
+          "source": {
+            "uv": [
+              155.38581045175357,
+              197.0390223747349
+            ],
+            "votes": 8,
+            "anchor_score": 0.7777202069759369,
+            "median_score": 0.7687373459339142
+          }
+        },
+        "approach_tracking": {
+          "max_joint_error_rad": 0.0019114445263155658,
+          "arrived": true,
+          "elapsed": 2.049999999999959
+        },
+        "source_watchdog": {
+          "visual_presence_eligible": true,
+          "encoder_hold": true,
+          "lost_age_s": null,
+          "ambiguous_empty_age_s": null,
+          "cap_age_s": null,
+          "active_age_s": 28.150000000006763
+        },
+        "return_planning_error": null,
+        "side_return_plan": {
+          "side": "right",
+          "placement_xy": [
+            0.4215889935483217,
+            -0.33581628370211647
+          ],
+          "cup_xy": [
+            0.4215889935483217,
+            -0.15581628370211648
+          ],
+          "offset_m": 0.18,
+          "simultaneous_uprighting": true,
+          "upright_seconds": 2.4,
+          "early_lift_arc": true,
+          "max_planned_joint_step_rad": 0.08326196885173509,
+          "minimum_carried_bottom_above_rim_m": 0.012000000000000045,
+          "rejected_candidates": []
+        },
+        "cup_xy": [
+          0.4215889935483217,
+          -0.15581628370211648
+        ],
+        "cup_predicted_fraction": 0.950646457222193,
+        "surface_geometry_fraction": 0.9511894152295102,
+        "cup_level_camera": "cup_detail",
+        "source_presence_model": "wrist_presence_cnn",
+        "sized_cup_perception": {
+          "track_valid": true,
+          "track_reason": "tracked",
+          "raw": {
+            "rgb": 0.9505041790341828,
+            "color": 0.9512515555712574
+          },
+          "filtered": {
+            "rgb": 0.950646457222193,
+            "color": 0.9511894152295102
+          },
+          "valid": true,
+          "disagreement": 0.0005429580073171847,
+          "agreement": true
+        },
+        "settled_prediction": null,
+        "empty_views": {
+          "raw_empty": 0.19705936312675476,
+          "raw_present": 0.9286749958992004,
+          "aligned_empty": 0.00012848633923567832,
+          "aligned_present": 0.9999620914459229,
+          "fused_present": 0.9999620914459229,
+          "encoder_hold": true,
+          "wrist_crop_empty": 7.252621259112857e-08,
+          "wrist_present": 0.9999814033508301
+        },
+        "source_localization_score": 0.7669564068317414,
+        "cup_localization_score": 0.9384435415267944,
+        "source_localization_method": "neck_and_body",
+        "empty_confirmation_method": null,
+        "visual_flow_fraction_s": 0.0007586239640785161,
+        "empty_probability": 7.252621259112857e-08,
+        "source_present_probability": 0.9999814033508301,
+        "estimated_tilt_from_joints": 80.0179187915349,
+        "physical_confirmation_votes": 6,
+        "visual_confirmation_window": [
+          true,
+          true,
+          true,
+          true,
+          true,
+          true
+        ],
+        "slow_empty_votes": 0,
+        "cap_dwell_seconds": null,
+        "tall_empty_votes": null,
+        "tall_empty_wrist_votes": null,
+        "tall_empty_view": null,
+        "own_pour_phase_deg": 80.0,
+        "fill_mode": "settle",
+        "pause_count": 8,
+        "trim_goal": 0.9233519619333893,
+        "trim_cap_deg": 98.5,
+        "delta_clamped": false,
+        "done_probability": 0.0
+      },
+      "cup_size": [
+        1.0,
+        0.9
+      ],
+      "peak_height": 0.9614752152386822,
+      "measured_loss_particles": 0,
+      "ordered_return": true,
+      "side_return": {
+        "side": "right",
+        "placement_xy": [
+          0.4215889935483217,
+          -0.33581628370211647
+        ],
+        "cup_xy": [
+          0.4215889935483217,
+          -0.15581628370211648
+        ],
+        "offset_m": 0.18,
+        "simultaneous_uprighting": true,
+        "upright_seconds": 2.4,
+        "early_lift_arc": true,
+        "max_planned_joint_step_rad": 0.08326196885173509,
+        "minimum_carried_bottom_above_rim_m": 0.012000000000000045,
+        "rejected_candidates": []
+      },
+      "perception_at_stop": {
+        "track_valid": true,
+        "track_reason": "tracked",
+        "raw": {
+          "rgb": 0.9505041790341828,
+          "color": 0.9512515555712574
+        },
+        "filtered": {
+          "rgb": 0.950646457222193,
+          "color": 0.9511894152295102
+        },
+        "valid": true,
+        "disagreement": 0.0005429580073171847,
+        "agreement": true
+      },
+      "recording_bytes": 230828522,
+      "recording_sha256": "900c665e75f85f2777ecc3e396639d3052811acf738fb3d4542deef31b0235dd",
+      "layout_family": 2,
+      "pair_index": 12,
+      "swapped": false,
+      "bottle_size": [
+        0.925,
+        1.0
+      ],
+      "source_localization_method": "neck_and_body",
+      "neck_fallback_frames": 0,
+      "empty_confirmation_method": null,
+      "bottle_geometry": {
+        "profile": [
+          [
+            0.004,
+            0.025
+          ],
+          [
+            0.07954107142857143,
+            0.025
+          ],
+          [
+            0.100925,
+            0.009
+          ],
+          [
+            0.12487500000000001,
+            0.009
+          ]
+        ],
+        "lip_height_m": 0.12487500000000001,
+        "outer_body_diameter_m": 0.0548,
+        "grasp_height_m": 0.048,
+        "capacity_geometric_ml": 172.398311358384,
+        "volume_m3": 4.818733739375607e-05,
+        "mass_kg": 0.17097188559430185,
+        "center_of_mass_m": [
+          0.0,
+          0.0,
+          0.044950793132329386
+        ],
+        "diagonal_inertia_kg_m2": [
+          0.0002584138597258596,
+          0.0002584138597258596,
+          9.237205145147004e-05
+        ]
+      },
+      "bottle_authored_mass_properties": {
+        "mass_kg": 0.17097188532352448,
+        "center_of_mass_m": [
+          0.0,
+          0.0,
+          0.04495079442858696
+        ],
+        "diagonal_inertia_kg_m2": [
+          0.0002584138710517436,
+          0.0002584138710517436,
+          9.237205085810274e-05
+        ]
+      },
+      "failure_reasons": [],
+      "strict_pass": true,
+      "within_particle_tolerance": true
+    },
+    {
+      "name": "SA_A_wide_mixed_r31c_development_12_swap",
+      "status": "complete",
+      "path": "/home/kadir/aiworker-pouring-4070/outputs/size-autonomy/wide-r31c-dev/20261130T055419Z/005-SA_A_wide_mixed_r31c_development_12_swap-300630",
+      "expected_stop": "bottle_empty",
+      "checkpoint_sha256": "47ca98b41f601d945b2d40beb7a3f4c1280b6b63583649ced320408512fc913a",
+      "source_initial_ml": 28.0,
+      "cup_initial_ml": 11.13912,
+      "cup_world": [
+        0.5478452734730096,
+        -0.31105469801132535,
+        1.04
+      ],
+      "source_xy": [
+        0.15513990219805177,
+        0.12575853408336748
+      ],
+      "grasp_verified": true,
+      "visual_grasp_confirmed": true,
+      "grasp_attempts": 1,
+      "sustained_grasp_fraction": 0.9634888438133874,
+      "delivered_to_cup_ml": 27.999432,
+      "cup_final_ml": 39.138552,
+      "cup_surface_height_fraction": 0.738412247685824,
+      "cup_nominal_inventory_fraction": 0.6637252747252745,
+      "source_remaining_ml": 0.0,
+      "stop_reason": "bottle_empty",
+      "final_outside_ml": 0.0,
+      "ever_below_worktop_ml": 0.0,
+      "peak_nonairborne_outside_ml": 0.0,
+      "zero_spill": true,
+      "policy_completed": true,
+      "completed_return_release_sequence": true,
+      "surface_goal_zero_spill_success": true,
+      "legacy_inventory_zero_spill_success": true,
+      "teacher_fallback": false,
+      "gates": [],
+      "sim_seconds": 35.705,
+      "wall_seconds": 769.39,
+      "stop_prediction": {
+        "t": 27.754999998775627,
+        "mode": "Returning upright",
+        "stop_latched": "bottle_empty",
+        "grasp_stage": "ready",
+        "grasp_attempt": 1,
+        "visual_grasp_confirmed": true,
+        "confirmation_votes": 6,
+        "source_xy": [
+          0.42194022460791236,
+          -0.15578609302816232
+        ],
+        "grasp_check": {
+          "neck_uv": [
+            189.79552842666263,
+            78.26640286177953
+          ],
+          "expected_uv": [
+            193.2613498228263,
+            79.2855358543601
+          ],
+          "score": 0.638691246509552,
+          "moved": true,
+          "follows": true,
+          "follow_radius_px": 15.692052258949532,
+          "finger_obstruction": true,
+          "arm_lift_m": 0.042434149106616914
+        },
+        "localization_consensus": {
+          "elapsed": 0.3500000000000003,
+          "cup": {
+            "uv": [
+              424.1041018168131,
+              619.3492041693794
+            ]
+          },
+          "source": {
+            "uv": [
+              193.22228617967323,
+              118.9271072513874
+            ],
+            "votes": 8,
+            "anchor_score": 0.8120263636112213,
+            "median_score": 0.8076636552810669
+          }
+        },
+        "approach_tracking": {
+          "max_joint_error_rad": 0.0019462707364501092,
+          "arrived": true,
+          "elapsed": 2.049999999999959
+        },
+        "source_watchdog": {
+          "visual_presence_eligible": true,
+          "encoder_hold": true,
+          "lost_age_s": null,
+          "ambiguous_empty_age_s": null,
+          "cap_age_s": 1.4000000000007162,
+          "active_age_s": 23.450000000004998
+        },
+        "return_planning_error": null,
+        "side_return_plan": {
+          "side": "left",
+          "placement_xy": [
+            0.5471884347062825,
+            -0.13097737081902705
+          ],
+          "cup_xy": [
+            0.5471884347062825,
+            -0.31097737081902704
+          ],
+          "offset_m": 0.18,
+          "simultaneous_uprighting": true,
+          "upright_seconds": 2.4,
+          "early_lift_arc": true,
+          "max_planned_joint_step_rad": 0.05639257032575329,
+          "minimum_carried_bottom_above_rim_m": 0.012000000000000045,
+          "rejected_candidates": []
+        },
+        "cup_xy": [
+          0.5471884347062825,
+          -0.31097737081902704
+        ],
+        "cup_predicted_fraction": 0.7305525635361678,
+        "surface_geometry_fraction": 0.7455913661245872,
+        "cup_level_camera": "cup_detail",
+        "source_presence_model": "wrist_presence_cnn",
+        "sized_cup_perception": {
+          "track_valid": true,
+          "track_reason": "tracked",
+          "raw": {
+            "rgb": 0.7306146885063413,
+            "color": 0.7455913661245872
+          },
+          "filtered": {
+            "rgb": 0.7305525635361678,
+            "color": 0.7455913661245872
+          },
+          "valid": true,
+          "disagreement": 0.015038802588419387,
+          "agreement": true
+        },
+        "settled_prediction": null,
+        "empty_views": {
+          "raw_empty": 0.4441661834716797,
+          "raw_present": 0.9989763498306274,
+          "aligned_empty": 1.5498115317313932e-05,
+          "aligned_present": 0.9969378709793091,
+          "fused_present": 0.9989763498306274,
+          "encoder_hold": true,
+          "wrist_crop_empty": 0.9802122116088867,
+          "wrist_present": 1.0
+        },
+        "source_localization_score": 0.8117884457111358,
+        "cup_localization_score": 0.9789900183677673,
+        "source_localization_method": "neck_and_body",
+        "empty_confirmation_method": "drain_dwell",
+        "visual_flow_fraction_s": 0.0,
+        "empty_probability": 0.9802122116088867,
+        "source_present_probability": 1.0,
+        "estimated_tilt_from_joints": 130.92932796102747,
+        "physical_confirmation_votes": 6,
+        "visual_confirmation_window": [
+          true,
+          true,
+          true,
+          true,
+          true,
+          true
+        ],
+        "slow_empty_votes": 24,
+        "cap_dwell_seconds": 1.4000000000007162,
+        "tall_empty_votes": null,
+        "tall_empty_wrist_votes": null,
+        "tall_empty_view": null,
+        "own_pour_phase_deg": 131.0,
+        "fill_mode": "coarse",
+        "pause_count": 0,
+        "trim_goal": null,
+        "trim_cap_deg": 95.0,
+        "delta_clamped": false,
+        "done_probability": 0.0
+      },
+      "cup_size": [
+        1.0,
+        0.9
+      ],
+      "peak_height": 0.7411747476633846,
+      "measured_loss_particles": 0,
+      "ordered_return": true,
+      "side_return": {
+        "side": "left",
+        "placement_xy": [
+          0.5471884347062825,
+          -0.13097737081902705
+        ],
+        "cup_xy": [
+          0.5471884347062825,
+          -0.31097737081902704
+        ],
+        "offset_m": 0.18,
+        "simultaneous_uprighting": true,
+        "upright_seconds": 2.4,
+        "early_lift_arc": true,
+        "max_planned_joint_step_rad": 0.05639257032575329,
+        "minimum_carried_bottom_above_rim_m": 0.012000000000000045,
+        "rejected_candidates": []
+      },
+      "perception_at_stop": {
+        "track_valid": true,
+        "track_reason": "tracked",
+        "raw": {
+          "rgb": 0.7306146885063413,
+          "color": 0.7455913661245872
+        },
+        "filtered": {
+          "rgb": 0.7305525635361678,
+          "color": 0.7455913661245872
+        },
+        "valid": true,
+        "disagreement": 0.015038802588419387,
+        "agreement": true
+      },
+      "recording_bytes": 215845576,
+      "recording_sha256": "ddb9c99585cb7da2d1f18b51d2d14e4c9a97d9443a182f207afe964456ef8a02",
+      "layout_family": 2,
+      "pair_index": 12,
+      "swapped": true,
+      "bottle_size": [
+        0.925,
+        1.0
+      ],
+      "source_localization_method": "neck_and_body",
+      "neck_fallback_frames": 0,
+      "empty_confirmation_method": "drain_dwell",
+      "first_zero_source_s": 25.855,
+      "empty_confirmation_lag_s": 1.9,
+      "source_at_stop_ml": 0.0,
+      "tall_empty_votes_at_stop": null,
+      "tall_empty_wrist_votes_at_stop": null,
+      "tall_empty_view_at_stop": null,
+      "bottle_geometry": {
+        "profile": [
+          [
+            0.004,
+            0.025
+          ],
+          [
+            0.07954107142857143,
+            0.025
+          ],
+          [
+            0.100925,
+            0.009
+          ],
+          [
+            0.12487500000000001,
+            0.009
+          ]
+        ],
+        "lip_height_m": 0.12487500000000001,
+        "outer_body_diameter_m": 0.0548,
+        "grasp_height_m": 0.048,
+        "capacity_geometric_ml": 172.398311358384,
+        "volume_m3": 4.818733739375607e-05,
+        "mass_kg": 0.17097188559430185,
+        "center_of_mass_m": [
+          0.0,
+          0.0,
+          0.044950793132329386
+        ],
+        "diagonal_inertia_kg_m2": [
+          0.0002584138597258596,
+          0.0002584138597258596,
+          9.237205145147004e-05
+        ]
+      },
+      "bottle_authored_mass_properties": {
+        "mass_kg": 0.17097188532352448,
+        "center_of_mass_m": [
+          0.0,
+          0.0,
+          0.04495079442858696
+        ],
+        "diagonal_inertia_kg_m2": [
+          0.0002584138710517436,
+          0.0002584138710517436,
+          9.237205085810274e-05
+        ]
+      },
+      "failure_reasons": [],
+      "strict_pass": true,
+      "within_particle_tolerance": true
+    },
+    {
+      "name": "SA_A_wide_mixed_r31c_development_14_normal",
+      "status": "complete",
+      "path": "/home/kadir/aiworker-pouring-4070/outputs/size-autonomy/wide-r31c-dev/20261130T055419Z/006-SA_A_wide_mixed_r31c_development_14_normal-580665",
+      "expected_stop": "cup_near_full",
+      "checkpoint_sha256": "1d090acb88e23cd39363a0412ec16a83961733d94aceddd32d4982aca6cd483b",
+      "source_initial_ml": 80.0,
+      "cup_initial_ml": 23.683752000000002,
+      "cup_world": [
+        0.5803688686107384,
+        -0.18304638541220844,
+        1.04
+      ],
+      "source_xy": [
+        -0.17980043282244326,
+        0.057410444835808275
+      ],
+      "grasp_verified": true,
+      "visual_grasp_confirmed": true,
+      "grasp_attempts": 1,
+      "sustained_grasp_fraction": 1.0,
+      "delivered_to_cup_ml": 23.141376,
+      "cup_final_ml": 46.825128,
+      "cup_surface_height_fraction": 0.9408257373797334,
+      "cup_nominal_inventory_fraction": 0.8823076923076922,
+      "source_remaining_ml": 56.856168,
+      "stop_reason": "cup_near_full",
+      "final_outside_ml": 0.0,
+      "ever_below_worktop_ml": 0.0,
+      "peak_nonairborne_outside_ml": 0.0,
+      "zero_spill": true,
+      "policy_completed": true,
+      "completed_return_release_sequence": true,
+      "surface_goal_zero_spill_success": true,
+      "legacy_inventory_zero_spill_success": false,
+      "teacher_fallback": false,
+      "gates": [],
+      "sim_seconds": 30.605,
+      "wall_seconds": 704.99,
+      "stop_prediction": {
+        "t": 22.654999998773018,
+        "mode": "Returning upright",
+        "stop_latched": "cup_near_full",
+        "grasp_stage": "ready",
+        "grasp_attempt": 1,
+        "visual_grasp_confirmed": true,
+        "confirmation_votes": 6,
+        "source_xy": [
+          0.5234924357411371,
+          -0.36316905988377435
+        ],
+        "grasp_check": {
+          "neck_uv": [
+            76.14131405049413,
+            154.95943277310926
+          ],
+          "expected_uv": [
+            75.75732022538753,
+            151.80805016902931
+          ],
+          "score": 0.7430387735366821,
+          "moved": true,
+          "follows": true,
+          "follow_radius_px": 15.692052258949532,
+          "finger_obstruction": true,
+          "arm_lift_m": 0.042067744629499915
+        },
+        "localization_consensus": {
+          "elapsed": 0.3500000000000003,
+          "cup": {
+            "uv": [
+              758.7604531182183,
+              526.4261237250435
+            ]
+          },
+          "source": {
+            "uv": [
+              81.06167055557347,
+              206.9077900717776
+            ],
+            "votes": 8,
+            "anchor_score": 0.7929206669330597,
+            "median_score": 0.7856553971767426
+          }
+        },
+        "approach_tracking": {
+          "max_joint_error_rad": 0.0018242638589614224,
+          "arrived": true,
+          "elapsed": 2.049999999999959
+        },
+        "source_watchdog": {
+          "visual_presence_eligible": true,
+          "encoder_hold": true,
+          "lost_age_s": null,
+          "ambiguous_empty_age_s": null,
+          "cap_age_s": null,
+          "active_age_s": 18.35000000000239
+        },
+        "return_planning_error": null,
+        "side_return_plan": {
+          "side": "right",
+          "placement_xy": [
+            0.5799342223185993,
+            -0.3629359633160346
+          ],
+          "cup_xy": [
+            0.5799342223185993,
+            -0.18293596331603462
+          ],
+          "offset_m": 0.18,
+          "simultaneous_uprighting": true,
+          "upright_seconds": 2.4,
+          "early_lift_arc": true,
+          "max_planned_joint_step_rad": 0.08667336458514141,
+          "minimum_carried_bottom_above_rim_m": 0.011999999999999969,
+          "rejected_candidates": []
+        },
+        "cup_xy": [
+          0.5799342223185993,
+          -0.18293596331603462
+        ],
+        "cup_predicted_fraction": 0.9443131026394661,
+        "surface_geometry_fraction": 0.9416437243083855,
+        "cup_level_camera": "cup_detail",
+        "source_presence_model": "wrist_presence_cnn",
+        "sized_cup_perception": {
+          "track_valid": true,
+          "track_reason": "tracked",
+          "raw": {
+            "rgb": 0.9466979464429512,
+            "color": 0.9424585949421309
+          },
+          "filtered": {
+            "rgb": 0.9443131026394661,
+            "color": 0.9416437243083855
+          },
+          "valid": true,
+          "disagreement": 0.0026693783310806074,
+          "agreement": true,
+          "guard_filtered": {
+            "rgb": 0.9469261955897429,
+            "color": 0.9416437243083855
+          },
+          "calibrated_brake_level": 0.9443131026394661,
+          "rgb_height_phase": "settling"
+        },
+        "settled_prediction": null,
+        "empty_views": {
+          "raw_empty": 1.6247585676865128e-07,
+          "raw_present": 0.9992668032646179,
+          "aligned_empty": 3.6946727050235495e-05,
+          "aligned_present": 0.999998927116394,
+          "fused_present": 0.999998927116394,
+          "encoder_hold": true,
+          "wrist_crop_empty": 9.001362144545055e-08,
+          "wrist_present": 0.9999381303787231
+        },
+        "source_localization_score": 0.779957503080368,
+        "cup_localization_score": 0.9320756196975708,
+        "source_localization_method": "neck_and_body",
+        "empty_confirmation_method": null,
+        "visual_flow_fraction_s": 0.002722448965262192,
+        "empty_probability": 9.001362144545055e-08,
+        "source_present_probability": 0.9999381303787231,
+        "estimated_tilt_from_joints": 80.0374380967597,
+        "physical_confirmation_votes": 6,
+        "visual_confirmation_window": [
+          true,
+          true,
+          true,
+          true,
+          true,
+          true
+        ],
+        "slow_empty_votes": 0,
+        "cap_dwell_seconds": null,
+        "tall_empty_votes": null,
+        "tall_empty_wrist_votes": null,
+        "tall_empty_view": null,
+        "own_pour_phase_deg": 80.0,
+        "fill_mode": "settle",
+        "pause_count": 4,
+        "trim_goal": 0.9126543133619963,
+        "trim_cap_deg": 97.5,
+        "delta_clamped": false,
+        "done_probability": 0.0
+      },
+      "cup_size": [
+        0.9,
+        0.9
+      ],
+      "peak_height": 0.9449741037842481,
+      "measured_loss_particles": 0,
+      "ordered_return": true,
+      "side_return": {
+        "side": "right",
+        "placement_xy": [
+          0.5799342223185993,
+          -0.3629359633160346
+        ],
+        "cup_xy": [
+          0.5799342223185993,
+          -0.18293596331603462
+        ],
+        "offset_m": 0.18,
+        "simultaneous_uprighting": true,
+        "upright_seconds": 2.4,
+        "early_lift_arc": true,
+        "max_planned_joint_step_rad": 0.08667336458514141,
+        "minimum_carried_bottom_above_rim_m": 0.011999999999999969,
+        "rejected_candidates": []
+      },
+      "perception_at_stop": {
+        "track_valid": true,
+        "track_reason": "tracked",
+        "raw": {
+          "rgb": 0.9466979464429512,
+          "color": 0.9424585949421309
+        },
+        "filtered": {
+          "rgb": 0.9443131026394661,
+          "color": 0.9416437243083855
+        },
+        "valid": true,
+        "disagreement": 0.0026693783310806074,
+        "agreement": true,
+        "guard_filtered": {
+          "rgb": 0.9469261955897429,
+          "color": 0.9416437243083855
+        },
+        "calibrated_brake_level": 0.9443131026394661,
+        "rgb_height_phase": "settling"
+      },
+      "recording_bytes": 195315112,
+      "recording_sha256": "538401f3573df89af90c1a19fde9eb499cc85547971a012ba20cbb050ef10ffa",
+      "layout_family": 4,
+      "pair_index": 14,
+      "swapped": false,
+      "bottle_size": [
+        0.925,
+        1.0
+      ],
+      "source_localization_method": "neck_and_body",
+      "neck_fallback_frames": 0,
+      "empty_confirmation_method": null,
+      "bottle_geometry": {
+        "profile": [
+          [
+            0.004,
+            0.025
+          ],
+          [
+            0.07954107142857143,
+            0.025
+          ],
+          [
+            0.100925,
+            0.009
+          ],
+          [
+            0.12487500000000001,
+            0.009
+          ]
+        ],
+        "lip_height_m": 0.12487500000000001,
+        "outer_body_diameter_m": 0.0548,
+        "grasp_height_m": 0.048,
+        "capacity_geometric_ml": 172.398311358384,
+        "volume_m3": 4.818733739375607e-05,
+        "mass_kg": 0.17097188559430185,
+        "center_of_mass_m": [
+          0.0,
+          0.0,
+          0.044950793132329386
+        ],
+        "diagonal_inertia_kg_m2": [
+          0.0002584138597258596,
+          0.0002584138597258596,
+          9.237205145147004e-05
+        ]
+      },
+      "bottle_authored_mass_properties": {
+        "mass_kg": 0.17097188532352448,
+        "center_of_mass_m": [
+          0.0,
+          0.0,
+          0.04495079442858696
+        ],
+        "diagonal_inertia_kg_m2": [
+          0.0002584138710517436,
+          0.0002584138710517436,
+          9.237205085810274e-05
+        ]
+      },
+      "failure_reasons": [],
+      "strict_pass": true,
+      "within_particle_tolerance": true
+    }
+  ],
+  "runtime": {
+    "container": "9e1255688836e331944a611d5def3b4036978525fe69de40ee2a9b8e2a89f482",
+    "started_utc": "2026-11-30T05:54:19.203801+00:00",
+    "gpu_before": "",
+    "limits": {
+      "Binds": [
+        "/home/kadir/aiworker-pouring-4070/outputs/size-autonomy/wide-r31c-dev:/workspace/outputs/size-autonomy/wide-r31c-dev:rw",
+        "/home/kadir/isaac-sim:/isaac-sim:ro",
+        "/home/kadir/aiworker-pouring-4070/cache:/root/.cache:rw",
+        "/home/kadir/aiworker-pouring-4070/kit-cache51:/isaac-sim/kit/cache:rw",
+        "/home/kadir/aiworker-pouring-4070/kit-data51:/isaac-sim/kit/data:rw",
+        "/home/kadir/aiworker-pouring-4070:/workspace:ro",
+        "/home/kadir/aiworker-pouring-4070/learning/A-scale-dynamic-20261109-v1/wide-mixed-r31c/src:/workspace/src:ro"
+      ],
+      "ContainerIDFile": "",
+      "LogConfig": {
+        "Type": "json-file",
+        "Config": {}
+      },
+      "NetworkMode": "none",
+      "PortBindings": {},
+      "RestartPolicy": {
+        "Name": "no",
+        "MaximumRetryCount": 0
+      },
+      "AutoRemove": false,
+      "VolumeDriver": "",
+      "VolumesFrom": null,
+      "ConsoleSize": [
+        0,
+        0
+      ],
+      "CapAdd": null,
+      "CapDrop": null,
+      "CgroupnsMode": "private",
+      "Dns": null,
+      "DnsOptions": [],
+      "DnsSearch": [],
+      "ExtraHosts": null,
+      "GroupAdd": null,
+      "IpcMode": "private",
+      "Cgroup": "",
+      "Links": null,
+      "OomScoreAdj": 0,
+      "PidMode": "",
+      "Privileged": false,
+      "PublishAllPorts": false,
+      "ReadonlyRootfs": false,
+      "SecurityOpt": [
+        "no-new-privileges"
+      ],
+      "UTSMode": "",
+      "UsernsMode": "",
+      "ShmSize": 1073741824,
+      "Runtime": "runc",
+      "Isolation": "",
+      "CpuShares": 256,
+      "Memory": 17179869184,
+      "NanoCpus": 4000000000,
+      "CgroupParent": "",
+      "BlkioWeight": 0,
+      "BlkioWeightDevice": [],
+      "BlkioDeviceReadBps": [],
+      "BlkioDeviceWriteBps": [],
+      "BlkioDeviceReadIOps": [],
+      "BlkioDeviceWriteIOps": [],
+      "CpuPeriod": 0,
+      "CpuQuota": 0,
+      "CpuRealtimePeriod": 0,
+      "CpuRealtimeRuntime": 0,
+      "CpusetCpus": "16-23",
+      "CpusetMems": "",
+      "Devices": [],
+      "DeviceCgroupRules": null,
+      "DeviceRequests": [
+        {
+          "Driver": "",
+          "Count": 0,
+          "DeviceIDs": [
+            "GPU-cde23916-c5fa-f18e-a343-127f732cc2f6"
+          ],
+          "Capabilities": [
+            [
+              "gpu"
+            ]
+          ],
+          "Options": {}
+        }
+      ],
+      "MemoryReservation": 0,
+      "MemorySwap": 17179869184,
+      "MemorySwappiness": null,
+      "OomKillDisable": false,
+      "PidsLimit": 512,
+      "Ulimits": null,
+      "CpuCount": 0,
+      "CpuPercent": 0,
+      "IOMaximumIOps": 0,
+      "IOMaximumBandwidth": 0,
+      "MaskedPaths": [
+        "/proc/acpi",
+        "/proc/asound",
+        "/proc/interrupts",
+        "/proc/kcore",
+        "/proc/keys",
+        "/proc/latency_stats",
+        "/proc/sched_debug",
+        "/proc/scsi",
+        "/proc/timer_list",
+        "/proc/timer_stats",
+        "/sys/devices/virtual/powercap",
+        "/sys/firmware",
+        "/sys/devices/system/cpu/cpu0/thermal_throttle",
+        "/sys/devices/system/cpu/cpu1/thermal_throttle",
+        "/sys/devices/system/cpu/cpu2/thermal_throttle",
+        "/sys/devices/system/cpu/cpu3/thermal_throttle",
+        "/sys/devices/system/cpu/cpu4/thermal_throttle",
+        "/sys/devices/system/cpu/cpu5/thermal_throttle",
+        "/sys/devices/system/cpu/cpu6/thermal_throttle",
+        "/sys/devices/system/cpu/cpu7/thermal_throttle",
+        "/sys/devices/system/cpu/cpu8/thermal_throttle",
+        "/sys/devices/system/cpu/cpu9/thermal_throttle",
+        "/sys/devices/system/cpu/cpu10/thermal_throttle",
+        "/sys/devices/system/cpu/cpu11/thermal_throttle",
+        "/sys/devices/system/cpu/cpu12/thermal_throttle",
+        "/sys/devices/system/cpu/cpu13/thermal_throttle",
+        "/sys/devices/system/cpu/cpu14/thermal_throttle",
+        "/sys/devices/system/cpu/cpu15/thermal_throttle",
+        "/sys/devices/system/cpu/cpu16/thermal_throttle",
+        "/sys/devices/system/cpu/cpu17/thermal_throttle",
+        "/sys/devices/system/cpu/cpu18/thermal_throttle",
+        "/sys/devices/system/cpu/cpu19/thermal_throttle",
+        "/sys/devices/system/cpu/cpu20/thermal_throttle",
+        "/sys/devices/system/cpu/cpu21/thermal_throttle",
+        "/sys/devices/system/cpu/cpu22/thermal_throttle",
+        "/sys/devices/system/cpu/cpu23/thermal_throttle",
+        "/sys/devices/system/cpu/cpu24/thermal_throttle",
+        "/sys/devices/system/cpu/cpu25/thermal_throttle",
+        "/sys/devices/system/cpu/cpu26/thermal_throttle",
+        "/sys/devices/system/cpu/cpu27/thermal_throttle",
+        "/sys/devices/system/cpu/cpu28/thermal_throttle",
+        "/sys/devices/system/cpu/cpu29/thermal_throttle",
+        "/sys/devices/system/cpu/cpu30/thermal_throttle",
+        "/sys/devices/system/cpu/cpu31/thermal_throttle"
+      ],
+      "ReadonlyPaths": [
+        "/proc/bus",
+        "/proc/fs",
+        "/proc/irq",
+        "/proc/sys",
+        "/proc/sysrq-trigger"
+      ]
+    },
+    "batch_sha256": "aaa6e35ad5e5771e9c5e5e6fed5ae1ac66e5a81c6ae350e1b0d5b08050f03ff0",
+    "plan_sha256": "8f62a00da7b1c01021d91c1d17fc33a8df8d140bff478464ec8ea5093e366bac",
+    "storage": {
+      "output_root": "/home/kadir/aiworker-pouring-4070/outputs/size-autonomy",
+      "minimum_free_bytes": 3221225472,
+      "free_before_bytes": 19898978304,
+      "free_after_bytes": 18617389056
+    },
+    "state": {
+      "Status": "exited",
+      "Running": false,
+      "Paused": false,
+      "Restarting": false,
+      "OOMKilled": false,
+      "Dead": false,
+      "Pid": 0,
+      "ExitCode": 0,
+      "Error": "",
+      "StartedAt": "2026-11-30T05:54:19.22383614Z",
+      "FinishedAt": "2026-11-30T07:13:40.601657716Z",
+      "Health": {
+        "Status": "unhealthy",
+        "FailingStreak": 153,
+        "Log": [
+          {
+            "Start": "2026-11-29T23:11:25.683412758-08:00",
+            "End": "2026-11-29T23:11:25.726361008-08:00",
+            "ExitCode": 1,
+            "Output": ""
+          },
+          {
+            "Start": "2026-11-29T23:11:55.728563421-08:00",
+            "End": "2026-11-29T23:11:55.770158916-08:00",
+            "ExitCode": 1,
+            "Output": ""
+          },
+          {
+            "Start": "2026-11-29T23:12:25.771095233-08:00",
+            "End": "2026-11-29T23:12:25.813618155-08:00",
+            "ExitCode": 1,
+            "Output": ""
+          },
+          {
+            "Start": "2026-11-29T23:12:55.814786163-08:00",
+            "End": "2026-11-29T23:12:55.856756391-08:00",
+            "ExitCode": 1,
+            "Output": ""
+          },
+          {
+            "Start": "2026-11-29T23:13:25.858308697-08:00",
+            "End": "2026-11-29T23:13:25.900087011-08:00",
+            "ExitCode": 1,
+            "Output": ""
+          }
+        ]
+      }
+    },
+    "stop_reason": null,
+    "gpu_after": "",
+    "elapsed": 4762.106602551066
+  }
+}
