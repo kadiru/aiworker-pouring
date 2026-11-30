@@ -145,9 +145,29 @@ def locate(image,bank,tracking=False,device='cuda',expected_uv=None):
 
 
 def locate_initial_source(image, saved, device='cuda'):
+    primary = _locate_initial_neck(image, saved, device)
+    artifact = saved.get("whole_bottle_startup")
+    if artifact is None:
+        return primary
+    from pour_bottle_presence import supported
+    from pour_cup_locator import locate_cup
+    threshold = saved['thresholds']['source_localization_score']
+    if primary[1] >= threshold and supported(image, primary[0], saved, device):
+        return primary
+    uv, score = locate_cup(image, artifact["proposal"], device)
+    if score >= artifact["proposal_floor"]:
+        point, match = locate(image, artifact["refinement"], device=device, expected_uv=uv)
+        if (match >= artifact["refinement_floor"] and np.linalg.norm(point-uv) <= artifact["max_refine_px"]
+                and supported(image, point, saved, device)):
+            return point, min(1.,threshold+.2*min(score,match)), "neck_and_body"
+    return primary[0], 0., "body_unconfirmed"
+
+
+def _locate_initial_neck(image, saved, device):
     threshold = saved['thresholds']['source_localization_score']
     for key, method in (('source_heatmap','neck_heatmap'),
-                        ('source_heatmap_fallback','neck_heatmap_fallback')):
+                        ('source_heatmap_fallback','neck_heatmap_fallback'),
+                        ('source_heatmap_shared','neck_heatmap_shared')):
         artifact = saved.get(key)
         if artifact is None:
             continue
