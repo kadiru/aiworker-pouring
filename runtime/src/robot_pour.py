@@ -447,6 +447,12 @@ class RobotPour(Pour):
         if self.spec.get('policy_family')=='visual_guard_hierarchy':
             result['attribution']='Image-localized visual servo grasp/retry, normalized supervised cup model, learned pour primitive, settled-level top-ups, monotone terminal sequence'
             result['scene']['observation_source']='RGB, measured joints/velocities, own history/phase and fixed robot/camera/bench calibration; no runtime object/particle state'
+        if self.spec.get('policy_family')=='shape_demo':
+            result['attribution']='Training-only privileged full-task demonstration'
+            result['scene']['observation_source']='known layout, measured grasp contacts and liquid inventories'
+        if self.spec.get('policy_family')=='shape_imitation':
+            result['attribution']='Closed-loop learned joint targets, mode and stop from three RGB views and proprioception'
+            result['scene']['observation_source']='RGB, joint positions/velocities, declared geometry and own history'
         result['eligible']=not result['gates']
         result['task_success_zero_spill'] = bool(result['eligible'] and result['zero_spill'] and
             (result['expected_stop']!='cup_near_full' or rows[-1]['cup_inventory_fraction']>=.90))

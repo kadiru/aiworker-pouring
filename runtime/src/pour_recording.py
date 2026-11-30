@@ -28,6 +28,10 @@ class PourRecording:
         self.cameras = {}
         self.camera_sizes = {}
         self.wrist_mount = None
+        self.shape_wrench = None
+        if spec.get('record_shape_wrench'):
+            from pour_shape_wrench import WristWrench
+            self.shape_wrench = WristWrench(stage)
         self.image_encoding=spec.get('image_encoding','raw')
         self.last = None
         self.count = 0
@@ -90,6 +94,8 @@ class PourRecording:
                 self.create(group+'/'+name+'_time', (), np.float64)
                 self.create(group+'/'+name+'_reference', (2,), np.int64)
                 self.create(group+'/'+name+'_world_T_camera', (4,4), np.float64)
+            if self.shape_wrench is not None:
+                self.create(group+'/wrist_wrench', (6,), np.float32)
             self.create(group+'/joint_pos', (11,), np.float32)
             self.create(group+'/joint_vel', (11,), np.float32)
         self.create('actions', (11,), np.float32)
@@ -122,6 +128,8 @@ class PourRecording:
             self.file.attrs['schema']='aiworker_rgb_joint_transitions_v4_expert_takeover'
             self.file.attrs['evidence_kind']='policy_prefix_expert_recovery'
             self.file.attrs['supervision_semantics']='expert_supervision=1 only for actual expert-issued actions; unsupervised policy prefix supplies history only'
+        if spec.get('policy_family')=='shape_demo':
+            self.file.attrs['evidence_kind']='privileged_scripted_demonstration'
         self.file.attrs['camera_rig'] = 'A_task_wrist_v4'
         if spec.get('record_overview'):
             self.file.attrs['camera_rig'] = 'A_task_wrist_v4_with_spectator_v1'
@@ -197,6 +205,8 @@ class PourRecording:
             'joint_vel': np.radians([s.GetPrim().GetAttribute('state:angular:physics:velocity').Get()
                                     for s in self.robot.states]).astype(np.float32),
         }
+        if self.shape_wrench is not None:
+            observation['wrist_wrench']=self.shape_wrench.read()
         cache = UsdGeom.XformCache(Usd.TimeCode.Default())
         for name,frame in frames.items():
             rgb = np.asarray(frame['rgb'])[:,:,:3].copy()
@@ -267,6 +277,8 @@ class PourRecording:
         self.file.attrs['capture_retries'] = self.capture_retries
         self.file.attrs['max_camera_state_skew_s'] = self.max_skew
         self.file.attrs['metrics'] = json.dumps(metrics)
+        if self.shape_wrench is not None:
+            self.file.attrs['wrist_wrench_error']=self.shape_wrench.error or ''
         self.file.attrs['status'] = 'complete'
         self.file.flush()
         self.file.close()

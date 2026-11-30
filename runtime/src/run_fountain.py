@@ -363,13 +363,20 @@ def setup(spec):
                                   camera_resolutions={k:list(v) for k,v in recording.camera_sizes.items()}, control_hz=20, frames=0)
     actor = None
     if spec.get('policy_evaluation'):
-        if spec.get('policy_family')=='visual_guard_hierarchy':
+        if spec.get('policy_family')=='shape_imitation':
+            from pour_shape_policy import LiveActor
+            actor=LiveActor(spec['shape_policy'], spec['declared_cup_geometry'], spec['declared_bottle_geometry'])
+        elif spec.get('policy_family')=='shape_demo':
+            from pour_shape_mentor import Mentor
+            actor=Mentor(spec)
+        elif spec.get('policy_family')=='visual_guard_hierarchy':
             from pour_guard_actor import Actor
         elif spec.get('policy_family')=='visual_stop_hierarchy':
             from pour_stop_actor import Actor
         else:
             from pour_learning import Actor
-        actor=Actor(spec['checkpoint'])
+        if actor is None:
+            actor=Actor(spec['checkpoint'])
         if 'cup_height_scale' in spec or 'cup_diameter_scale' in spec:
             from pour_vessel_geometry import cup_geometry
             declared=cup_geometry(spec)
@@ -524,12 +531,12 @@ def finish(trial):
             metrics['gates'].append('obstacle_penetration');metrics['eligible']=False
     if trial.get('actor'):
         actor=trial['actor']
-        metrics['policy']=dict(checkpoint=trial['spec']['checkpoint'],steps=actor.steps,
+        metrics['policy']=dict(checkpoint=trial['spec'].get('shape_policy',trial['spec']['checkpoint']),steps=actor.steps,
                                checkpoint_sha256=actor.checkpoint_sha256,
                                checkpoint_update=actor.saved['step'],
                                model_version=actor.saved.get('model_version','residual_bc_v1'),
                                bounded_action_steps=actor.clamps,done=actor.complete(),
-                               inputs=actor.saved['inputs'],teacher_fallback=False)
+                               inputs=actor.saved['inputs'],teacher_fallback=trial['spec'].get('policy_family')=='shape_demo')
         if not actor.complete() and not trial['spec'].get('expert_recovery'):
             metrics['gates'].append('policy_did_not_finish')
             metrics['eligible']=False
