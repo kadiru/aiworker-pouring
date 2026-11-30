@@ -92,6 +92,7 @@ def main():
                 output.chmod(0o2770)
                 prefix = '/workspace/learning/A-scale-dynamic-20261109-v1'
                 runtime = 'student-src' if a.shape_batch.startswith('evaluation-') else 'src'
+                if a.shape_batch.startswith('feasibility-'):runtime='feasibility-src'
                 more = ['--group-add','1000','-v',str(STUDY/'shape-flow-v1'/runtime)+':/workspace/src:ro',
                         '-v',str(output)+':/workspace/outputs/shape-flow-v1/'+a.label+':rw',
                         '-e','AIWORKER_AUTONOMY_BATCH='+prefix+'/shape-flow-v1/'+a.shape_batch,

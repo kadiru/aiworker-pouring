@@ -366,7 +366,7 @@ def setup(spec):
         if spec.get('policy_family')=='shape_imitation':
             from pour_shape_policy import LiveActor
             actor=LiveActor(spec['shape_policy'], spec['declared_cup_geometry'], spec['declared_bottle_geometry'])
-        elif spec.get('policy_family')=='shape_demo':
+        elif spec.get('policy_family') in ('shape_demo','shape_feasibility'):
             from pour_shape_mentor import Mentor
             actor=Mentor(spec)
         elif spec.get('policy_family')=='visual_guard_hierarchy':
@@ -536,7 +536,7 @@ def finish(trial):
                                checkpoint_update=actor.saved['step'],
                                model_version=actor.saved.get('model_version','residual_bc_v1'),
                                bounded_action_steps=actor.clamps,done=actor.complete(),
-                               inputs=actor.saved['inputs'],teacher_fallback=trial['spec'].get('policy_family')=='shape_demo')
+                               inputs=actor.saved['inputs'],teacher_fallback=trial['spec'].get('policy_family') in ('shape_demo','shape_feasibility'))
         if not actor.complete() and not trial['spec'].get('expert_recovery'):
             metrics['gates'].append('policy_did_not_finish')
             metrics['eligible']=False

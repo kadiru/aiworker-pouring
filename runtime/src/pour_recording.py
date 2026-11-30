@@ -128,8 +128,8 @@ class PourRecording:
             self.file.attrs['schema']='aiworker_rgb_joint_transitions_v4_expert_takeover'
             self.file.attrs['evidence_kind']='policy_prefix_expert_recovery'
             self.file.attrs['supervision_semantics']='expert_supervision=1 only for actual expert-issued actions; unsupervised policy prefix supplies history only'
-        if spec.get('policy_family')=='shape_demo':
-            self.file.attrs['evidence_kind']='privileged_scripted_demonstration'
+        if spec.get('policy_family') in ('shape_demo','shape_feasibility'):
+            self.file.attrs['evidence_kind']=('privileged_mechanical_control' if spec.get('policy_family')=='shape_feasibility' else 'privileged_scripted_demonstration')
         self.file.attrs['camera_rig'] = 'A_task_wrist_v4'
         if spec.get('record_overview'):
             self.file.attrs['camera_rig'] = 'A_task_wrist_v4_with_spectator_v1'

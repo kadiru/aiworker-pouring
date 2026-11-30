@@ -7,7 +7,7 @@ from pathlib import Path
 
 def main():
     parser=argparse.ArgumentParser()
-    parser.add_argument("kind",choices=("mentor","evaluation"))
+    parser.add_argument("kind",choices=("mentor","evaluation","feasibility"))
     kind=parser.parse_args().kind
     root=Path(__file__).resolve().parent
     host=root.parents[1]
@@ -16,12 +16,19 @@ def main():
     placements=json.loads((study/"placements.json").read_text())
     files={k:v for k,v in placements["files"].items() if not k.startswith(str(sandbox/"src")+"/")}
     runtime="student-src" if kind=="evaluation" else "src"
+    if kind=="feasibility":runtime="feasibility-src"
     for source in (study/runtime).glob("*.py"):
         files[str(sandbox/runtime/source.name)]=hashlib.sha256(source.read_bytes()).hexdigest()
     shards=[]
     if kind=="mentor":
         for i,d in enumerate(s for s in placements["cases"] if s["study_split"]=="demo"):
             shards.append([dict(d,policy_family="shape_demo",name=d["name"]+"_mentor",record_shape_wrench=True)])
+    elif kind=="feasibility":
+        for d in placements["cases"]:
+            if d["study_split"]=="test" and d["bottle_shape"]=="bulb_flask" and not d["swapped"]:
+                shards.append([dict(d,study_split="mechanical_control",policy_family="shape_feasibility",
+                    record_shape_wrench=True,name=d["name"].replace("_test_","_control_"))])
+        assert len(shards)==2
     else:
         for arch in ("flat","routed"):
             path=study/"fit-v1"/(arch+".pt")

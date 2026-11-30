@@ -36,6 +36,17 @@ The flat student knocked the normally placed bulb bottle off the worktop in one 
 
 The next full-task experiment should make the observed bottle-to-gripper displacement an explicit servo target, collect corrective actions along learner rollouts (DAgger), and gate pouring and empty/full stops on visually confirmed lift and finger obstruction. Keep the successful hybrid and these frozen student checkpoints as comparison points.
 
+## Bulb-flask mechanical controls
+
+After the student weights were frozen and all 24 autonomous starts finished, a privileged simulation teacher ran the two normal-layout bulb-flask goals. It used the known placement, measured grasp contacts and native liquid inventories. Neither control entered the training or validation data.
+
+| Goal | Verified grip | Delivered | Final state | Spill |
+|---|---|---:|---|---:|
+| Near-full cup | Yes | 22.91 mL | 93.74% of rim height, completed side placement and release | 0 particles |
+| Empty 28 mL flask | Yes | 25.96 mL | 2.04 mL remained at 164.98° after a 4 s hold at the commanded 165° limit; completed return | 0 particles |
+
+The first control demonstrates feasibility for the held-out bottle. The empty-source goal remains unachieved with this bounded motion. A controller needs a distinct angle-limited outcome when flow ceases while liquid remains. [Native receipts and control measurements](../evidence/bottle-size-A/shape-task-native-receipts.json)
+
 ## Reproduction
 
 Use the original 4070 Isaac Sim installation, robot USD, frozen perception/cup seed assets and private HDF5 recordings on Ubuntu. The release bundles use the layout in `tools/run_isolated_perception_job.py`. For evaluation, copy the complete study runtime to `shape-flow-v1/student-src` and overlay the current student module there before caching or fitting. The native baseline runtime is the archived `wide-mixed-r31c/src` snapshot with the tracked shape-study modules overlaid. Source and checkpoint digests are in each sealed native batch. The commands below run from the existing Ubuntu study directory during fresh study preparation.
@@ -49,6 +60,10 @@ python3 run_shape_flow_4070.py --helper fit_shape_policies.py --label shape-fit-
 python3 seal_shape_batches.py evaluation
 # For I = 0..11 run the paired evaluation-I.json manifests using the same isolated batch helper.
 python3 score_shape_policies.py
+# Copy the student snapshot to feasibility-src and overlay the mechanical-control runtime.
+python3 seal_shape_batches.py feasibility
+# Run feasibility-0.json and feasibility-1.json separately under the isolated 4070 launcher.
+python3 summarize_shape_evidence.py
 ```
 
 The host launcher locks the project’s 4070 job slot, verifies the storage mount and monitors the assigned GPU. The native test containers have one visible GPU and no network. CPU image preparation can run separately under an idle I/O class with no visible GPU. Large model weights and recordings stay on Ubuntu.

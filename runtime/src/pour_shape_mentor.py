@@ -9,8 +9,13 @@ from pour_side_return import SideTerminal
 
 class Mentor:
     def __init__(self,spec):
-        if spec.get("study_split")!="demo" or spec.get("policy_family")!="shape_demo":
-            raise ValueError("The privileged mentor is restricted to training demonstrations")
+        declared=(spec.get("study_split"),spec.get("policy_family"))
+        if declared not in (("demo","shape_demo"),("mechanical_control","shape_feasibility")):
+            raise ValueError("The privileged mentor requires a demonstration or mechanical control")
+        self.feasibility=declared[0]=="mechanical_control"
+        self.cap_start=None
+        self.return_error=None
+        self.trigger=None
         path=Path(spec["checkpoint"])
         self.saved=torch.load(path,map_location="cpu",weights_only=False)
         self.checkpoint_sha256=hashlib.sha256(path.read_bytes()).hexdigest()
@@ -28,11 +33,23 @@ class Mentor:
                 reason="cup_near_full"
             elif reading["bottle_ml"]<=robot.spec["spacing"]**3*1e6:
                 reason="bottle_empty"
-        if reason is not None:
+            elif self.feasibility and robot.command_angle>=164.99:
+                if self.cap_start is None:self.cap_start=t
+                if t-self.cap_start>=4. and reading["source_outflow_ml_s"]<.1:
+                    reason="liquid_remains_at_tilt_limit"
+        if reason is not None and self.trigger is None:
+            self.trigger=dict(reason=reason,t=t,source_ml=reading["bottle_ml"],actual_tilt_deg=reading["bottle_tilt_deg"])
             robot.reason=reason;robot.stop_time=t
-            self.terminal=SideTerminal(self.history,t,self.saved["primitive"],robot.path_planner,
-                robot.cup_world[:2],robot.cup_world[2],self.saved["side_return"],bottle_profile=robot.bottle_profile)
-        if self.terminal is None:
+            try:
+                self.terminal=SideTerminal(self.history,t,self.saved["primitive"],robot.path_planner,
+                    robot.cup_world[:2],robot.cup_world[2],self.saved["side_return"],bottle_profile=robot.bottle_profile)
+            except ValueError as error:
+                if not self.feasibility:raise
+                self.return_error=str(error)
+                robot.reason="return_unreachable"
+        if self.return_error:
+            target=robot.command;mode="Return planning failed"
+        elif self.terminal is None:
             robot.drive(t)
             target=robot.command
             mode={"Approaching bottle":"Visual grasp: approach","Closing fingers":"Visual grasp: close",
@@ -42,9 +59,10 @@ class Mentor:
             radians,mode=self.terminal.act(t)
             target=np.degrees(radians)
         self.steps+=1
-        self.done_votes=self.done_votes+1 if mode=="Holding completed pose" else 0
+        self.done_votes=self.done_votes+1 if mode=="Holding completed pose" or self.return_error else 0
         robot.phase=mode
-        self.diagnostics.append(dict(t=t,mode=mode,stop_latched=robot.reason if robot.stop_time is not None else None))
+        self.diagnostics.append(dict(t=t,mode=mode,stop_latched=robot.reason if robot.stop_time is not None else None,
+                                     trigger=self.trigger,return_planning_error=self.return_error))
         return target
 
     def complete(self):

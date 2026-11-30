@@ -218,7 +218,9 @@ def batch_specs(plan_path):
     names = [s["name"] for s in manifest["cases"]]
     assert names and len(set(names)) == len(names)
     for spec in manifest["cases"]:
-        assert spec["policy_evaluation"] and spec["policy_family"] in ("visual_guard_hierarchy","shape_imitation","shape_demo")
+        assert spec["policy_evaluation"] and spec["policy_family"] in ("visual_guard_hierarchy","shape_imitation","shape_demo","shape_feasibility")
+        if spec["policy_family"] == "shape_feasibility":
+            assert spec["study_split"]=="mechanical_control" and "shape_policy" not in spec
         if spec["policy_family"] == "shape_demo":
             assert spec["study_split"]=="demo"
         if spec["policy_family"] == "shape_imitation":
