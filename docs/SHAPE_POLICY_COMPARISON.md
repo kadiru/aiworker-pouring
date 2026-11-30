@@ -28,6 +28,14 @@ Four placements cross normal/swapped object order with a near-full/empty goal. B
 
 The primary endpoint requires a verified lift; bilateral grip for at least 80% of tilted samples; more than 2 mL delivered; the correct stop reason; a final height of at least 90% for a full stop, or no more than two source particles at the empty stop and finish; peak height below 98%; upright set-down within 5 mm of the table; placement 12–29 cm from the cup; open fingers and completed motion. Accepted trials may lose up to two particles. Strict trials lose zero. Report all starts and paired discordances. A no-grasp trial that spills nothing fails.
 
+## Autonomous results
+
+Both students completed 0/12 full tasks. Each commanded closure in all 12 starts and failed to make bilateral finger contact in all 12. Each issued a stop before a verified grasp on every start. The median closest distance from the gripper center to the bottle grasp center was 116 mm for the flat policy and 122 mm for the routed policy. Ten successful teacher validation episodes reached a median closest distance of 0.18 mm. These distances are independent offline measurements. [Grasp audit](../evidence/bottle-size-A/shape-task-grasp-alignment.json)
+
+The flat student knocked the normally placed bulb bottle off the worktop in one near-full trial. Its entire 80.0 mL ended outside the vessels, the cup inventory stayed at 23.68 mL, and the rigid bottle fell below the modeled worktop. The routed student had zero measured loss and zero meaningful transfers across 12 attempts. Accepted-rate difference was zero percentage points on the paired layouts. Neither student reached the phase where a comparison of autonomous liquid control would be informative. [Paired outcomes](../evidence/bottle-size-A/shape-task-comparison.json)
+
+The next full-task experiment should make the observed bottle-to-gripper displacement an explicit servo target, collect corrective actions along learner rollouts (DAgger), and gate pouring and empty/full stops on visually confirmed lift and finger obstruction. Keep the successful hybrid and these frozen student checkpoints as comparison points.
+
 ## Reproduction
 
 Use the original 4070 Isaac Sim installation, robot USD, frozen perception/cup seed assets and private HDF5 recordings on Ubuntu. The release bundles use the layout in `tools/run_isolated_perception_job.py`. For evaluation, copy the complete study runtime to `shape-flow-v1/student-src` and overlay the current student module there before caching or fitting. The native baseline runtime is the archived `wide-mixed-r31c/src` snapshot with the tracked shape-study modules overlaid. Source and checkpoint digests are in each sealed native batch. The commands below run from the existing Ubuntu study directory during fresh study preparation.
