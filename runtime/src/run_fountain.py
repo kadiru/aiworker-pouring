@@ -17,7 +17,9 @@ from fountain_hinge import PIVOT, OBSTACLES, hinge_trial, motion as hinge_motion
 from quest_preview import Preview
 from bottle_pour import Pour, bottle_spec
 
-GPU = 'GPU-cde23916-c5fa-f18e-a343-127f732cc2f6'
+GPU = os.environ.get('AIWORKER_GPU_UUID','GPU-cde23916-c5fa-f18e-a343-127f732cc2f6')
+if GPU not in ('GPU-cde23916-c5fa-f18e-a343-127f732cc2f6','GPU-ab1950b0-01dd-0fab-407f-2d17936b27f4'):
+    raise RuntimeError('Unregistered simulation GPU')
 visible = subprocess.check_output(['nvidia-smi','--query-gpu=uuid','--format=csv,noheader'],text=True).strip().splitlines()
 if visible != [GPU]: raise RuntimeError(f'GPU isolation failed: {visible}')
 RUN = datetime.now(timezone.utc).strftime('%Y%m%dT%H%M%SZ')
@@ -1048,6 +1050,9 @@ try:
                 if spec.get('expert_recovery'):
                     complete=bool(trial.get('recovery_error') or trial['t']>=spec['max_seconds'] or
                                   (trial.get('expert') and trial['expert'].complete(trial['t'])))
+                if getattr(trial.get('actor'),'grasp_aborted',False):
+                    complete=True
+                    trial['evaluation_termination']='visual_grasp_unconfirmed'
                 if (trial.get('actor') and trial['t']>=spec.get('grasp_deadline',8.) and
                         not trial['bottle'].verified):
                     complete=True

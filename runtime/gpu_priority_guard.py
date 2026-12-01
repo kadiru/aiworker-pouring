@@ -18,10 +18,10 @@ def log(event, **fields):
     print(json.dumps({"time": datetime.datetime.now(datetime.timezone.utc).isoformat(),
                       "event": event, **fields}), flush=True)
 
-def foreign_gpu_pids(rows, own_pids, container_id):
+def foreign_gpu_pids(rows, own_pids, container_id, gpu=GPU):
     foreign = []
     for row in rows.splitlines():
-        if not row.startswith(GPU): continue
+        if row.split(",", 1)[0].strip() != gpu: continue
         pid = int(row.split(",")[1].strip())
         if pid in own_pids: continue
         process = Path(f"/proc/{pid}")

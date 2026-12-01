@@ -8,6 +8,12 @@ OWN = json.dumps([{"Id": CID, "Name": "/aiworker_pouring_4070",
                    "Config": {"Labels": {"owner": "aiworker-pouring"}}}])
 
 class GuardTests(unittest.TestCase):
+    def test_selected_4090_yields_only_for_competition_on_that_device(self):
+        selected = "GPU-ab1950b0-01dd-0fab-407f-2d17936b27f4"
+        rows = "\n".join([f"{guard.GPU}, 87", f"{selected}, 41", f"{selected}, 93"])
+        with patch.object(guard.Path, "read_text", side_effect=["93 (worker) R 1", "0::/user.slice"]):
+            self.assertEqual(guard.foreign_gpu_pids(rows, {41}, CID, selected), [93])
+
     def test_never_stops_unowned_container(self):
         with patch.object(guard, "output", return_value=OWN.replace("aiworker-pouring", "unrelated")), \
              patch.object(guard.subprocess, "run") as stop:

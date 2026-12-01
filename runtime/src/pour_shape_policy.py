@@ -124,6 +124,12 @@ class LiveActor:
         self.steps=self.clamps=self.done_votes=self.stop_votes=0
         self.last_reason=self.latched=None
         self.diagnostics=[]
+        self.grasp_servo=None
+        self.grasp_aborted=False
+        self.development_grasp_done=False
+        if "dagger_grasp" in self.saved:
+            from pour_dagger_grasp import GraspServo
+            self.grasp_servo=GraspServo(self.saved["dagger_grasp"],bottle)
 
     @torch.inference_mode()
     def act(self,observation,robot,t):
@@ -136,6 +142,14 @@ class LiveActor:
             observation["task_world_T_camera"],robot.spec["task_camera_focal_m"],self.bottle,self.cup,
             q,observation["joint_vel"],t-self.start)
         self.past.append(image)
+        if self.grasp_servo is not None and not self.grasp_servo.confirmed:
+            command,diag=self.grasp_servo.step(observation,robot,t,self)
+            self.steps+=1
+            robot.phase=diag["mode"]
+            self.diagnostics.append(diag)
+            self.development_grasp_done=self.grasp_servo.confirmed and robot.spec["study_split"]=="grasp_development"
+            self.grasp_aborted=not self.grasp_servo.confirmed and t-self.start>=8.
+            return command
         tensor=lambda x:torch.as_tensor(x,device="cuda")[None]
         features=((tensor(numbers)-self.saved["mean"])/self.saved["std"]).clamp(-6,6)
         delta,mode,reason,est=self.net(tensor(image),tensor(self.past[0]),features)
@@ -161,4 +175,4 @@ class LiveActor:
         return np.degrees(target)
 
     def complete(self):
-        return self.done_votes>=8
+        return self.done_votes>=8 or self.development_grasp_done
