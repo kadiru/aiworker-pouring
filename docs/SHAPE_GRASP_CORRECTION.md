@@ -21,3 +21,5 @@ python3 shape_dagger_study.py test 1
 ```
 
 The launcher exposes one GPU, checks for competing compute processes and records completion and storage receipts. Each camera recording stays in the project's training partition. The 25.15 s fit duration measures elapsed container time.
+
+The 8 TB Ubuntu drive contains the archived November 7 and November 9 evaluations under `/media/kadir/backup/AIWorker-archive/2026-11-21`. A byte-level SHA-256 check of each external archive and its SSD duplicate matched the original manifest. The two old paths now resolve to the external files while the drive is mounted. This released 16.20 GiB and left 22.53 GiB free for native HDF5 capture during the full-task comparison. [Storage receipt](../evidence/bottle-size-A/shape-dagger-storage.json)
