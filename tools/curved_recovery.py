@@ -68,14 +68,21 @@ def collect(pilot=False):
     layouts = [r["spec"] for r in read(DEST/"placements.json") if r["split"] == "train"]
     records = []
     primary=[] if pilot else primary_receipts()
+    alternates={} if pilot else {r["shape"]:r for r in read(DEST/"reference-layout-check.json") if r["clear"]}
     for i, original in enumerate(layouts):
         shape = original["bottle_shape"]
-        if ((primary and primary[i]["side_entry_m"]) or shape not in checked
-                or not failed(i) or (pilot and i not in (1,2))):
+        if not failed(i) or (pilot and i not in (1,2)):
+            continue
+        alternative = bool(primary and primary[i]["side_entry_m"]) or shape not in checked
+        path = (alternates if alternative else checked).get(shape)
+        if path is None:
             continue
         label = f"curves-repair-{i:02}"
-        spec = dict(original, name=label, side_entry_m=checked[shape]["side_entry_m"],
+        spec = dict(original, name=label, side_entry_m=path["side_entry_m"],
                     reference_approach_extension_s=.95, seed=original["seed"]+2000)
+        if alternative:
+            for key in ("source_xy","cup_world","swapped"):
+                spec[key]=path[key]
         side_manifest(original,label+".json",spec)
         result, = run("repair",i,i+1)
         records.append(result)

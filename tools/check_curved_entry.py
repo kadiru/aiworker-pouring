@@ -27,19 +27,29 @@ def main():
     stage, _, arm = geometry()
     hand = arm + finger_meshes(stage, np.zeros(4))
     report = []
-    for row in read(STUDY/"curves-v1/placements.json"):
+    placements=read(STUDY/"curves-v1/placements.json")
+    alternate="--reference-layouts" in sys.argv[1:]
+    references={r["spec"]["bottle_shape"].split("_")[0]:r["spec"] for r in placements
+                if r["split"]=="train" and r["spec"]["bottle_shape"].endswith("_01")}
+    for row in placements:
         if row["split"] != "train":
             continue
         spec = dict(row["spec"])
         bottle = spec["declared_bottle_geometry"]
         clearance = side_entry_distance(bottle,spec["teacher_grasp_height_m"])
-        if not clearance:
+        if alternate:
+            reference=references[spec["bottle_shape"].split("_")[0]]
+            for key in ("source_xy","cup_world","swapped"):
+                spec[key]=reference[key]
+        if not alternate and not clearance:
             continue
         spec["side_entry_m"] = clearance
         cup = np.asarray(spec["cup_world"])
         rings = hulls(bottle["profile"], cup+FRAME@[*spec["source_xy"], .0002])
         cup_hulls = hulls(spec["declared_cup_geometry"]["profile"], cup)
         record = dict(shape=spec["bottle_shape"], side_entry_m=clearance)
+        if alternate:
+            record.update({key:spec[key] for key in ("source_xy","cup_world","swapped")})
         try:
             path, _, _, planner = build_path(stage, spec, include_planner=True)
             collisions = {}

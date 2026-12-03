@@ -32,7 +32,8 @@ python3 curved_study.py register
 python curved_study.py preflight
 # Stage the new planner in curves-repair-src and curves-student-src.
 # Run check_curved_entry.py in the CPU USD environment and save its JSON
-# output as shape-flow-v1/curves-v1/side-entry-check.json.
+# output as shape-flow-v1/curves-v1/side-entry-check.json. Repeat with
+# --reference-layouts to create reference-layout-check.json for recovery.
 python3 curved_study.py seal train
 python3 curved_study.py run train 0 30
 python3 run_curves_4090.py --gpu 4090 --helper fit_curved_transport.py --label curves-fit --seconds 2400 --minimum-free-gib 4
@@ -40,4 +41,6 @@ python3 curved_study.py seal test
 python3 curved_study.py run test 0 7
 ```
 
-Stage `tools/run_isolated_perception_job.py` as `curves_gpu_guard.py` alongside `tools/run_curves_4090.py` and `tools/curved_recovery.py`. Before fitting, the driver collects a side-entry demonstration for each failed training lift with a clear checked path. It pins the RTX 4090 and yields to foreign compute. The initial setup of the second demonstration rejected an inherited template height scale before any control action. The registered shapes use their nominal dimensions. The corrected preflight verified the geometry for all 37 starts.
+Stage `tools/run_isolated_perception_job.py` as `curves_gpu_guard.py` alongside `tools/run_curves_4090.py` and `tools/curved_recovery.py`. Before fitting, the driver collects a side-entry demonstration for each failed training lift with a clear checked path. If a side entry also fails, one training retry uses a successful same-family teacher placement. All 30 shapes passed the open-hand path screen on those reference placements. [Training retry placements](../evidence/bottle-size-A/curves-reference-layouts.json)
+
+The launcher pins the RTX 4090 and yields to foreign compute. The initial setup of the second demonstration rejected an inherited template height scale before any control action. The registered shapes use their nominal dimensions. The corrected preflight verified the geometry for all 37 starts.
