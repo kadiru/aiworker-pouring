@@ -1,0 +1,181 @@
+"""Cup-relative, post-lift skills. The inherited grasp path runs without modification."""
+import io
+import math
+
+import numpy as np
+from PIL import Image
+from scipy.spatial.transform import Rotation
+import torch
+from torch import nn
+
+from pour_dagger_grasp import NeckMap, peak, task_image
+from pour_guard_vision import cup_crop, plane_point
+from pour_shape_policy import LiveActor
+
+
+def calibration(matrix, pixels, focal, cup, table_z):
+    f = pixels * focal / .020955
+    return dict(K=[[f, 0, pixels/2], [0, f, pixels/2], [0, 0, 1]],
+                T=matrix, cup_geometry=cup, table_z=table_z)
+
+
+def level_image(encoded, center, cal):
+    with Image.open(io.BytesIO(encoded.tobytes())) as frame:
+        region = cup_crop(np.asarray(frame), center, cal)
+    return np.asarray(Image.fromarray(region).resize((48, 48), Image.Resampling.BILINEAR))
+
+
+class GainModel(nn.Module):
+    """Estimate cup inventory gain using the current and pre-lift detail crops."""
+    def __init__(self):
+        super().__init__()
+        self.net = nn.Sequential(
+            nn.Conv2d(6, 16, 5, 2, 2), nn.SiLU(), nn.Conv2d(16, 24, 3, 2, 1),
+            nn.GroupNorm(4, 24), nn.SiLU(), nn.Conv2d(24, 32, 3, 2, 1), nn.SiLU(),
+            nn.Flatten(), nn.Linear(32*6*6, 64), nn.SiLU(), nn.Linear(64, 2))
+
+    def forward(self, initial, current):
+        a = initial.float().permute(0, 3, 1, 2)/255.
+        b = current.float().permute(0, 3, 1, 2)/255.
+        return self.net(torch.cat((a, b-a), dim=1))
+
+
+class TransportPolicy(nn.Module):
+    """Learn lateral step length and tilt increment in the observed cup frame."""
+    def __init__(self, routed):
+        super().__init__()
+        self.routed = routed
+        self.encoder = nn.Sequential(nn.Linear(5, 48), nn.SiLU(), nn.Linear(48, 32), nn.SiLU())
+        self.router = nn.Linear(32, 2)
+        self.heads = nn.ModuleList(nn.Sequential(nn.Linear(32, 24 if routed else 48),
+            nn.SiLU(), nn.Linear(24 if routed else 48, 2)) for _ in range(2 if routed else 1))
+
+    def forward(self, x, stage=None):
+        z = self.encoder(x)
+        route = self.router(z)
+        if self.routed:
+            index = route.argmax(1) if stage is None else stage
+            heads = torch.stack([head(z) for head in self.heads], 1)
+            return heads[torch.arange(len(x), device=x.device), index].sigmoid(), route
+        return self.heads[0](z).sigmoid(), route
+
+
+def motion_features(distance, tilt, gain, lip, radius):
+    return [min(distance/.04, 5.), np.clip(tilt/120., 0., 1.5),
+            np.clip(gain/6., 0., 2.), lip/.125, radius/.025]
+
+
+class TransportActor(LiveActor):
+    def __init__(self, path, cup, bottle):
+        super().__init__(path, cup, bottle)
+        fitted = self.saved["transport"]
+        self.rim = NeckMap().cuda().eval()
+        self.rim.load_state_dict(fitted["rim"])
+        self.level = GainModel().cuda().eval()
+        self.level.load_state_dict(fitted["level"])
+        self.motion = TransportPolicy(self.saved["routed"]).cuda().eval()
+        self.motion.load_state_dict(fitted["motion"])
+        self.first = None
+        self.center = None
+        self.phase_angle = 0.
+        self.votes = 0
+        self.braking = self.finished = False
+        self.brake_reason = None
+        self.upright_since = None
+        self.elapsed_tilt = 0.
+        self.smoothed_gain = 0.
+
+    def locate_cup(self, obs, robot):
+        table = self.grasp_servo.table_z
+        uv, confidence = peak(self.rim(torch.as_tensor(task_image(self.first["task_encoded"]),
+                                                       device="cuda")[None]))
+        task_cal = calibration(self.first["task_world_T_camera"], 384,
+                               robot.spec["task_camera_focal_m"], self.cup, table)
+        self.rim_confidence = float(confidence[0])
+        self.center = plane_point(uv[0].cpu().numpy(), table+self.cup["rim_z_m"], task_cal)[:2]
+        self.detail_cal = calibration(obs["cup_detail_world_T_camera"], robot.spec["cup_detail_resolution"],
+                                      robot.spec["cup_detail_focal_m"], self.cup, table)
+        initial = level_image(self.first["cup_detail_encoded"], self.center, self.detail_cal)
+        self.initial_level = torch.as_tensor(initial.copy(), device="cuda")[None]
+        self.target_xy = self.center + [0., -.008]
+        self.first = None
+
+    @torch.inference_mode()
+    def act(self, observation, robot, t):
+        if self.start is None:
+            self.first = {k: observation[k].copy() for k in
+                          ("task_encoded", "task_world_T_camera", "cup_detail_encoded")}
+        if not self.grasp_servo.confirmed:
+            return super().act(observation, robot, t)
+        if self.center is None:
+            self.locate_cup(observation, robot)
+            self.lift_time = t
+        from robot_pour import WRIST
+        q = observation["joint_pos"][:7]
+        tcp, orientation = self.fk.fk(q)
+        arm = q.copy()
+        up = orientation[:, 0]
+        offset = self.bottle["lip_height_m"] - self.bottle["grasp_height_m"]
+        lip = tcp + offset*up
+        delta = self.target_xy - lip[:2]
+        distance = float(np.linalg.norm(delta))
+        tilt = math.degrees(math.atan2(up[1], up[2]))
+        current = level_image(observation["cup_detail_encoded"], self.center, self.detail_cal)
+        levels = self.level(self.initial_level, torch.as_tensor(current.copy(), device="cuda")[None])[0]
+        gain, prob = float(levels[0])*6., float(levels[1].sigmoid())
+        self.smoothed_gain = .7*self.smoothed_gain + .3*gain
+        features = motion_features(distance, tilt, self.smoothed_gain, self.bottle["lip_height_m"],
+                                   self.bottle["outer_body_diameter_m"]/2)
+        rates, gate = self.motion(torch.tensor([features], dtype=torch.float32, device="cuda"))
+        lateral_mm, angle_step = (rates[0].cpu().numpy()*[4., 2.]).tolist()
+        self.votes = self.votes+1 if self.smoothed_gain >= 3.5 and prob >= .65 and tilt >= 64. else 0
+        if self.votes >= 4 and not self.braking:
+            self.braking = True
+            self.brake_reason = "visual_cup_gain"
+            robot.stop_time, robot.reason = t, self.brake_reason
+        if t-self.lift_time >= 17. and not self.braking:
+            self.braking = True
+            self.brake_reason = "skill_timeout"
+        if self.braking:
+            self.phase_angle = max(0., self.phase_angle-2.4)
+        elif distance < .007 and self.rim_confidence >= .45:
+            self.phase_angle = min(134., max(0., tilt)+4., self.phase_angle+angle_step)
+        # Keep the dynamic bottle bottom above the rim throughout the rotation.
+        rot = Rotation.from_euler("x", -self.phase_angle, degrees=True).as_matrix()
+        target_up = rot[:, 2]
+        rad = math.radians(self.phase_angle)
+        radius = self.bottle["outer_body_diameter_m"]/2
+        rim_height = self.cup["rim_z_m"]
+        height = rim_height + max(.020, .012 + self.bottle["lip_height_m"]*math.cos(rad)
+                                  + radius*math.sin(rad))
+        xy = lip[:2] + delta*min(1., lateral_mm*.001/max(distance, 1e-8))
+        z = lip[2]+np.clip(self.grasp_servo.table_z+height-lip[2], -.003, .003)
+        target_tcp = np.r_[xy, z]-offset*target_up
+        try:
+            if self.rim_confidence < .45:
+                raise ValueError("cup not localized")
+            self.fk.q = np.clip(q, self.arm_limits[0]+1e-6, self.arm_limits[1]-1e-6)
+            arm = np.radians(self.fk.solve_pose(target_tcp, rot@WRIST))
+        except ValueError as error:
+            self.brake_reason = "unreachable_or_unlocalized"
+            self.finished = True
+            self.failure = str(error)
+        if self.braking and self.phase_angle <= .1 and abs(tilt) < 4.:
+            if self.upright_since is None:
+                self.upright_since = t
+            self.finished |= t-self.upright_since >= .7
+        command = np.clip(arm, q-.10, q+.10)
+        mode = "brake" if self.braking else ("transport" if self.phase_angle < .1 else "tilt")
+        robot.phase = mode
+        self.steps += 1
+        self.diagnostics.append(dict(t=t, mode=mode, stop_latched=self.brake_reason,
+            rim_xy=self.center.tolist(), rim_confidence=self.rim_confidence, observed_lip_xyz=lip.tolist(),
+            distance_m=distance, tilt_deg=tilt, commanded_tilt_deg=self.phase_angle,
+            learned_lateral_mm=lateral_mm, learned_tilt_increment_deg=angle_step,
+            route=int(gate.argmax(1)) if self.saved["routed"] else None,
+            gain_ml=self.smoothed_gain, gain_probability=prob, error=getattr(self,"failure",None)))
+        return np.degrees(np.r_[command, np.full(4, np.pi/4)])
+
+    def complete(self):
+        return self.finished
+

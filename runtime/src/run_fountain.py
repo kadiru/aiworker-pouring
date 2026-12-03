@@ -365,7 +365,10 @@ def setup(spec):
                                   camera_resolutions={k:list(v) for k,v in recording.camera_sizes.items()}, control_hz=20, frames=0)
     actor = None
     if spec.get('policy_evaluation'):
-        if spec.get('policy_family')=='shape_imitation':
+        if spec.get('policy_family')=='shape_transport':
+            from pour_transport import TransportActor
+            actor=TransportActor(spec['shape_policy'], spec['declared_cup_geometry'], spec['declared_bottle_geometry'])
+        elif spec.get('policy_family')=='shape_imitation':
             from pour_shape_policy import LiveActor
             actor=LiveActor(spec['shape_policy'], spec['declared_cup_geometry'], spec['declared_bottle_geometry'])
         elif spec.get('policy_family') in ('shape_demo','shape_feasibility'):
