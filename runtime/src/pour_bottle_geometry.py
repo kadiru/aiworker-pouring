@@ -14,12 +14,16 @@ BOTTLE_PROFILES = {
                    (.104,.041),(.111,.036),(.116,.029),(.119,.019),(.121,.009),(.135,.009)),
 }
 # Wide bases are separate from the original three-shape drainage sweep.
-# The rings specify inner radii. Each design leaves a straight section below its lip.
+# The rings specify inner radii. Each design leaves a straight section for grasping.
 WIDE_BASE_PROFILES = {
     "decanter": ((.004,.0576),(.018,.0716),(.050,.0696),(.067,.0606),
                  (.084,.0186),(.088,.0186),(.119,.0186),(.128,.009),(.141,.009)),
     "pear": ((.004,.0436),(.012,.0616),(.033,.0746),(.058,.0696),(.073,.0496),
              (.091,.0196),(.099,.0196),(.117,.0196),(.128,.009),(.141,.009)),
+    # Broad lower and upper lobes leave a 42 mm outside diameter at the waist.
+    "hourglass": ((.004,.0486),(.019,.0656),(.032,.0696),(.043,.0656),
+                  (.053,.0356),(.061,.0186),(.101,.0186),(.109,.0346),
+                  (.121,.0636),(.132,.0656),(.138,.0606),(.150,.009),(.155,.009)),
 }
 WALL = .0024
 GRASP_Z = .048

@@ -1,5 +1,6 @@
 """Screen candidate heights with articulated finger meshes and a compound bottle hull."""
 from pathlib import Path
+import argparse
 import json
 import sys
 
@@ -39,13 +40,20 @@ def hits(meshes, rings, poses):
 
 
 def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("output")
+    parser.add_argument("--hourglass", action="store_true", help="screen the nominal waist-grip fixture")
+    args = parser.parse_args()
     stage, planner, arm = geometry()
     angles = list(range(0,46,5))
     fingers = {a:finger_meshes(stage,np.full(4,np.radians(a))) for a in angles}
     origin = np.array([.49,-.28,1.0402])
     rows = []
-    for shape,hscale in (("straight",.925),("decanter",.97),("decanter",1.),
-                         ("decanter",1.035),("decanter",1.015),("pear",1.)):
+    shapes = (("straight",.925),("decanter",.97),("decanter",1.),
+              ("decanter",1.035),("decanter",1.015),("pear",1.))
+    if args.hourglass:
+        shapes = (("hourglass", 1.),)
+    for shape,hscale in shapes:
         profile=resized_profile(hscale,1.,shape)
         contour=[(0.,profile[0][1]),*profile]
         phi=np.arange(SIDES)*2*np.pi/SIDES
@@ -68,7 +76,7 @@ def main():
                     break
             rows.append(dict(shape=shape,height_scale=hscale,z_mm=mm,palm=palm,open_fingers=open_hits,
                              table=bench,first_opposed_deg=contact,clear=not(palm or open_hits or bench) and contact is not None))
-    out=STUDY/"widegrip-v1"/sys.argv[1]
+    out=STUDY/"widegrip-v1"/args.output
     assert out.parent == STUDY/"widegrip-v1" and out.suffix == ".json"
     with out.open("x") as f:
         json.dump(dict(rows=rows,scope="Upright, articulated USD finger hulls and piecewise outer bottle envelope. Closure sampled every five degrees."),f,indent=2)
