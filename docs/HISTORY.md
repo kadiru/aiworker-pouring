@@ -22,6 +22,11 @@ Avoid: “Al-Jazari invented AI,” “the first programmable humanoid poured dr
 
 ## Visual sourcing
 
+Bilal Ileri’s FairRobotics video offers two later comparisons for the pouring story. [Original LinkedIn post](https://www.linkedin.com/posts/ileribilal_physicalai-robotics-humanoids-ugcPost-7534216008992096256-9IiG/)
+
+- **Opening, around 0:04 — Elektro.** Westinghouse demonstrated this walking, talking humanoid at the 1939 New York World’s Fair. Pair its stage appearance with Al-Jazari’s human-shaped performers when discussing what audiences recognized as human movement. [Archival demonstration film](https://texashistory.unt.edu/ark%3A/67531/metapth1060942/)
+- **Around 0:20–0:24 — teaching an industrial arm.** This sequence introduces the 1961 industrial-robot milestone. Unimate unloaded a die-casting press at General Motors. Its taught motion makes a useful comparison with the demonstrations used to train AIWorker. [The Henry Ford’s Unimate record](https://www.thehenryford.org/collections/explore/artifact/183434)
+
 The Met marks its object image **Public Domain** and provides Open Access use. Credit: “The Metropolitan Museum of Art, Rogers Fund, 1955, 55.121.14.” Preserve the exact object title/date in the end card. Its wine cup makes an accessible historical cutaway, with a caption identifying the different device. [Object and use information](https://www.metmuseum.org/art/collection/search/451301)
 
 The David Collection PDF is a research reference; image-reuse rights were not established here. Link the record in the description and check its terms before reproducing the illustration in a published video. No historical image has been downloaded, recreated, or published by this project.
