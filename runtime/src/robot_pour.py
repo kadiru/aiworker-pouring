@@ -19,12 +19,14 @@ FINGERS = ('gripper_r_rh_p12_rn_r2', 'gripper_r_rh_p12_rn_l2')
 class ArmPath:
     """Solve wrist poses within the seven USD joint limits, in path order."""
     def __init__(self, offsets, axes, limits, shoulder, cup_world=CUP_WORLD, start_xy=None, mouth_z=.054,
-                 wide_geometry=False, *, lip_height=LIP):
+                 wide_geometry=False, *, lip_height=LIP, grasp_height=GRASP_Z, clearance_profile=None):
         self.cup_world = np.asarray(cup_world)
         self.start_xy = start_xy
         self.mouth_z = mouth_z
         self.wide_geometry = wide_geometry
         self.lip_height = lip_height
+        self.grasp_height = grasp_height
+        self.clearance_profile = clearance_profile
         self.offsets = np.asarray(offsets)
         self.axes = np.eye(3)[['XYZ'.index(a) for a in axes]]
         self.limits = np.radians(limits).T
@@ -45,7 +47,11 @@ class ArmPath:
         else:
             base, rot = pose(angle, lift, self.start_xy, self.mouth_z, lip_height=self.lip_height)
             base[2] += .018*lift*(1-ease(angle/60))
-        target = self.cup_world + FRAME @ (base + rot @ [0.,0.,GRASP_Z]) - [retreat,0.,0.]
+        if self.clearance_profile is not None and angle > 0.:
+            # Raise the carried bottle as its base crosses the receiving rim.
+            lowest = min(z*rot[2,2] - (r+.0024)*abs(rot[2,0]) for z,r in self.clearance_profile)
+            base[2] = max(base[2], ease(angle/55.)*(self.mouth_z+.009) - lowest)
+        target = self.cup_world + FRAME @ (base + rot @ [0.,0.,self.grasp_height]) - [retreat,0.,0.]
         orientation = FRAME @ rot @ FRAME.T @ WRIST
         return self.solve_pose(target, orientation)
 
@@ -72,7 +78,8 @@ def build_path(stage, spec, include_planner=False):
                     [(j.GetLowerLimitAttr().Get(),j.GetUpperLimitAttr().Get()) for j in joints],
                     lift.GetLocalPos0Attr().Get(), spec.get('cup_world',CUP_WORLD),
                     spec.get('source_xy'),spec.get('mouth_z',.054),wide_geometry=spec.get('protocol') in (17,18),
-                    lip_height=profile_for(spec)[-1][0])
+                    lip_height=profile_for(spec)[-1][0], grasp_height=spec.get('teacher_grasp_height_m', GRASP_Z),
+                    clearance_profile=profile_for(spec) if spec.get('wide_grasp_study') else None)
     nominal=ArmPath(planner.offsets,[j.GetAxisAttr().Get() for j in joints],
                     [(j.GetLowerLimitAttr().Get(),j.GetUpperLimitAttr().Get()) for j in joints],
                     lift.GetLocalPos0Attr().Get())

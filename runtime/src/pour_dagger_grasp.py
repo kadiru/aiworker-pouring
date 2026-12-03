@@ -51,6 +51,7 @@ class GraspServo:
         self.net=NeckMap().cuda().eval()
         self.net.load_state_dict(adapter["net"])
         self.lip=bottle["lip_height_m"]
+        self.grasp_height=bottle["grasp_height_m"]
         self.table_z=adapter["table_z"]
         self.stage="locate"
         self.initial=[]
@@ -63,7 +64,7 @@ class GraspServo:
         from pour_guard_actor import ease,held_gripper
         from pour_workspace_path import clearance_approach
         from pour_stop_sequence import path_at
-        from robot_pour import WRIST,GRASP_Z
+        from robot_pour import WRIST
         q=obs["joint_pos"]
         if not hasattr(self,"home"):
             self.home=q[:7].copy()
@@ -81,10 +82,10 @@ class GraspServo:
                     self.uv=np.median(initial,axis=0)
                     self.base=plane_point(self.uv,self.table_z+self.lip,self.cal)-[0.,0.,self.lip]
                     current=actor.fk.fk(q[:7])[0]
-                    self.correction=self.base+[0.,0.,GRASP_Z]-current
+                    self.correction=self.base+[0.,0.,self.grasp_height]-current
                     actor.fk.q=np.array([-.25,-.45,-.15,-1.4,0.,.25,0.])
                     self.grasp=np.radians(actor.fk.solve_pose(current+self.correction,WRIST))
-                    self.lift=np.array([np.radians(actor.fk.solve_pose(self.base+[0,0,GRASP_Z+z],WRIST)) for z in np.linspace(0,.044,9)])
+                    self.lift=np.array([np.radians(actor.fk.solve_pose(self.base+[0,0,self.grasp_height+z],WRIST)) for z in np.linspace(0,.044,9)])
                     self.approach=clearance_approach(actor.fk,self.home,self.grasp,clearance_m=.07,level_transit=True)
                     self.stage="approach";self.mark=t
         elif self.stage=="approach":
@@ -101,11 +102,11 @@ class GraspServo:
             if lift_fraction>=1.:
                 self.stage="verify"
                 tcp=actor.fk.fk(q[:7])[0]
-                expected=project(tcp+[0.,0.,self.lip-GRASP_Z],self.cal)
+                expected=project(tcp+[0.,0.,self.lip-self.grasp_height],self.cal)
                 displacement=expected-self.uv
                 follows=np.linalg.norm(uv-expected)<=9. and np.dot(uv-self.uv,displacement)>.65*np.dot(displacement,displacement)
                 valid=(np.linalg.norm(displacement)>8 and confidence>=.55 and follows and held_gripper(q,.025)
-                    and tcp[2]-self.base[2]-GRASP_Z>.035)
+                    and tcp[2]-self.base[2]-self.grasp_height>.035)
                 self.votes=self.votes+1 if valid else 0
                 if self.votes>=5:self.confirmed=True
         target=np.r_[arm,np.full(4,grip)]

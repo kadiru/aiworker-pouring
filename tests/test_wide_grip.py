@@ -1,0 +1,35 @@
+"""Physical lift continuity, spill timing and projected grip-height regressions."""
+from pathlib import Path
+import sys
+import unittest
+
+ROOT=Path(__file__).resolve().parents[1]
+sys.path[:0]=[str(ROOT/"tools"),str(ROOT/"runtime/src")]
+from score_wide_grip import markers,grasp_height
+from pour_bottle_geometry import declared_geometry
+
+
+class WideGripTests(unittest.TestCase):
+    def test_contact_must_be_consecutive(self):
+        sample=dict(both_fingers=True,bottle_base_height_m=.040,bottle_tilt_deg=0.,
+                    cup_ml=8.,ever_table_ml=0.,spilled_ml=0.)
+        rows=[dict(sample) for _ in range(10)]
+        rows[3]["both_fingers"]=False
+        rows[8]["cup_ml"]=10.
+        rows[9]["ever_table_ml"]=.006
+        self.assertEqual(markers(rows,.006),(9,8,0))
+        rows[7]["spilled_ml"]=.006
+        self.assertEqual(markers(rows,.006),(9,8,1))
+
+    def test_height_is_measured_in_the_bottle_frame(self):
+        root=.5**.5
+        row=dict(bottle_pose_xyz=[1.,2.,3.],bottle_quat_xyzw=[0.,root,0.,root])
+        self.assertAlmostEqual(grasp_height(row,[1.1,2.,3.]),100.)
+
+    def test_new_profiles_keep_the_opening_and_declared_diameters(self):
+        for name,outer in (("decanter",.148),("pear",.154)):
+            g=declared_geometry(dict(bottle_shape=name,bottle=True))
+            self.assertAlmostEqual(g["lip_height_m"],.141)
+            self.assertAlmostEqual(g["outer_body_diameter_m"],outer)
+            self.assertAlmostEqual(g["profile"][-1][1],.009)
+            self.assertGreater(g["mass_kg"],0.)

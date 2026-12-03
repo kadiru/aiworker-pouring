@@ -13,6 +13,14 @@ BOTTLE_PROFILES = {
     "bulb_flask": ((.004,.025),(.065,.025),(.073,.034),(.084,.040),(.095,.042),
                    (.104,.041),(.111,.036),(.116,.029),(.119,.019),(.121,.009),(.135,.009)),
 }
+# Wide bases are separate from the original three-shape drainage sweep.
+# The rings specify inner radii. Each design leaves a straight section below its lip.
+WIDE_BASE_PROFILES = {
+    "decanter": ((.004,.0576),(.018,.0716),(.050,.0696),(.067,.0606),
+                 (.084,.0186),(.088,.0186),(.119,.0186),(.128,.009),(.141,.009)),
+    "pear": ((.004,.0436),(.012,.0616),(.033,.0746),(.058,.0696),(.073,.0496),
+             (.091,.0196),(.099,.0196),(.117,.0196),(.128,.009),(.141,.009)),
+}
 WALL = .0024
 GRASP_Z = .048
 FIXED_BAND_TOP = .065
@@ -24,9 +32,10 @@ def resized_profile(height_scale, diameter_scale, shape="straight"):
     h, d = float(height_scale), float(diameter_scale)
     if not (math.isfinite(h) and math.isfinite(d) and .85 <= h <= 1.15 and .9 <= d <= 1.):
         raise ValueError("Bottle height must be in [0.85, 1.15] and diameter in [0.90, 1.00]")
-    if shape not in BOTTLE_PROFILES:
+    profiles = {**BOTTLE_PROFILES, **WIDE_BASE_PROFILES}
+    if shape not in profiles:
         raise ValueError(f"Unknown bottle shape {shape!r}")
-    profile = BOTTLE_PROFILES[shape]
+    profile = profiles[shape]
     lip = profile[-1][0]
     ratio = (lip*h-FIXED_BAND_TOP)/(lip-FIXED_BAND_TOP)
     return tuple((z if z <= FIXED_BAND_TOP else FIXED_BAND_TOP+(z-FIXED_BAND_TOP)*ratio,

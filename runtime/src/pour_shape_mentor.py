@@ -19,6 +19,8 @@ class Mentor:
         path=Path(spec["checkpoint"])
         self.saved=torch.load(path,map_location="cpu",weights_only=False)
         self.checkpoint_sha256=hashlib.sha256(path.read_bytes()).hexdigest()
+        if spec.get('wide_grasp_study'):
+            self.saved['bottle_geometry'] = spec['declared_bottle_geometry']
         self.steps=self.clamps=self.done_votes=0
         self.diagnostics=[];self.history=[];self.terminal=None
         self.saved["inputs"]="training-only known placements, physics contact, source and cup inventories"
@@ -42,9 +44,9 @@ class Mentor:
             robot.reason=reason;robot.stop_time=t
             try:
                 self.terminal=SideTerminal(self.history,t,self.saved["primitive"],robot.path_planner,
-                    robot.cup_world[:2],robot.cup_world[2],self.saved["side_return"],bottle_profile=robot.bottle_profile)
+                    robot.cup_world[:2],robot.cup_world[2],dict(self.saved["side_return"],wide_base_clearance=bool(robot.spec.get("wide_grasp_study"))),bottle_profile=robot.bottle_profile,grasp_height=robot.path_planner.grasp_height)
             except ValueError as error:
-                if not self.feasibility:raise
+                if not self.feasibility and not robot.spec.get('wide_grasp_study'):raise
                 self.return_error=str(error)
                 robot.reason="return_unreachable"
         if self.return_error:

@@ -77,7 +77,7 @@ def frame(images, wrist_matrix, task_matrix, focal, bottle, cup, q, velocity, ag
 
 
 class Policy(nn.Module):
-    def __init__(self, dim, routed):
+    def __init__(self, dim, routed, action_dim=11):
         super().__init__()
         self.routed = routed
         self.vision = nn.Sequential(nn.Conv2d(24,24,5,2,2),nn.GroupNorm(4,24),nn.SiLU(),
@@ -89,7 +89,7 @@ class Policy(nn.Module):
         self.stop = nn.Linear(99,len(STOPS))
         # Approximately equal action-head budgets for the single and routed decoders.
         width = 16 if routed else 112
-        self.decoders = nn.ModuleList(nn.Sequential(nn.Linear(99,width),nn.SiLU(),nn.Linear(width,11))
+        self.decoders = nn.ModuleList(nn.Sequential(nn.Linear(99,width),nn.SiLU(),nn.Linear(width,action_dim))
             for _ in range(len(STAGES) if routed else 1))
 
     def forward(self, x, previous, features, stage=None):

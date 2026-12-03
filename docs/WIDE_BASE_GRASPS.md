@@ -1,0 +1,42 @@
+# Choosing a grasp for a wide-base bottle
+
+The simulated AIWorker must pick up a free bottle, keep its mouth over the cup as liquid begins to arrive, stop at near-full or empty, and place the bottle upright to one side. The new decanter has a 148 mm maximum outer diameter and the pear bottle measures 154 mm. Both have a 141 mm nominal height and an 18 mm inner mouth. The straight bottle is the control.
+
+## Geometry and data
+
+The initial candidate bodies still fit the open simulated hand at the previous 48 mm grasp height. We enlarged the base and checked the articulated collision meshes of the FFW-BG2 against the bottle a section at a time. In the revised nominal decanter and pear the open fingers and palm intersect at 48 mm. Five candidate heights from 94 through 118 mm clear the open hand and give opposed fingertip contact during sampled closure. [Mesh screen](../evidence/bottle-size-A/widegrip-mesh.json). This is one upright geometric screen. The subsequent wet tests measure stability during lift and tilt.
+
+Eight privileged decanter trials vary grip height (94, 100, 106 or 112 mm), height scale (0.97, 1 or 1.035), source inventory and placement. Trials 4 and 7 are reserved for validation. Each learner also receives the same 67 earlier demonstrations, with ten additional historical episodes reserved for validation. Physics labels are available during fitting and scoring. The live students receive camera images, joint measurements, camera calibration, vessel dimensions and elapsed time.
+
+## Controllers
+
+A shared learned observer localizes the mouth and rim in the initial RGB image. A learned grasp ranking scores candidate contact heights using the bottle's declared cross-section, geometric contact checks and outcomes of training demonstrations. Both architectures receive the resulting height as a feature. The hand-to-mouth offset used for vision features changes with the proposed grasp.
+
+The **chained controller** executes an explicit reach–close–lift skill at the proposed height. It checks the lift using finger obstruction and motion of the mouth in RGB. A learned router then chooses a Cartesian action head for the current pouring or return stage. The **unified controller** executes one learned Cartesian action head from the first frame through return. It can use the grasp proposal but chooses its own hand trajectory and closure. The two controllers share the action representation, inverse kinematics, input views, geometric information, training episodes and auxiliary losses. An explicit grasp servo and routing both differ between the two configurations.
+
+Both policies use behavior cloning. Targets are the demonstrated change in wrist position and orientation over six 20 Hz control steps, plus finger closure. The auxiliary objectives supervise phase, stop reason, cup height and flow. Small position perturbations during fitting teach local corrections. Only verified teacher grasp trajectories supply action targets. Grasp-outcome supervision includes failed attempts. The curriculum excludes all pear episodes and the test decanter height from fitting.
+
+## Evaluation
+
+Twelve new paired fixtures cross three geometries (straight control, unseen decanter size, entirely withheld pear), two table orders and two stop goals. Each controller starts from the same placement, fill and seed in each pair. Execution order alternates. The additional decanter pilot uses a training geometry and a different placement. [Registered fixtures](../evidence/bottle-size-A/widegrip-registration.json)
+
+- **Stable lift** requires six consecutive 20 Hz measurements with both fingertips in contact, the bottle base raised over 30 mm and tilt below 15 degrees.
+- **First 2 mL spill-free** requires a stable lift before 2 mL net arrives and no measured spill up to that time. Later losses count against full-task success.
+- **Complete zero-spill pour** requires stable lift, sustained contact, delivery, the intended stop and physical fill or depletion criterion, cup headroom, upright side placement, release, policy completion and zero particles lost. The original inclusive two-particle metric is also preserved in each trial record.
+
+## Reproduction
+
+Use the existing Ubuntu study installation in `/home/kadir/aiworker-pouring-4070/learning/A-scale-dynamic-20261109-v1`. The original shape checkpoints, native HDF5 recordings, camera calibration, simulated robot USD, Isaac Sim 5.1 image and CUDA device are required. Copy the prior transport runtime to fresh `shape-flow-v1/widegrip-src` and `widegrip-eval-src` directories, overlay the study's teacher or evaluation runtime files, and stage the training, scoring and fixture tools in the study directory. The isolated launcher is installed there as `run_widegrip_4090.py`. Generated manifests hash the complete source snapshot and assets. Preserve the original camera and particle resolution. Use new output directories for reproduction.
+
+```sh
+python3 run_widegrip_4090.py --gpu 4090 --helper screen_wide_grips.py --label widegrip-mesh-v2 --seconds 900 --minimum-free-gib 4 -- confirmed-screen.json
+python3 widegrip_study.py register demo
+python3 widegrip_study.py seal demo
+python3 widegrip_study.py run demo 0 8
+python3 run_widegrip_4090.py --gpu 4090 --helper fit_wide_grip.py --label widegrip-fit-v1 --seconds 4000 --minimum-free-gib 4
+python3 widegrip_study.py seal pilot
+python3 widegrip_study.py run pilot 0 1
+python3 widegrip_study.py seal test
+python3 widegrip_study.py run test 0 12
+python3 score_wide_grip.py
+```
