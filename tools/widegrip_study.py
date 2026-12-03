@@ -80,6 +80,25 @@ def seal(split):
         write(STUDY/(label+".json"),dict(run_authorized=True,files=files,cases=cases))
 
 
+def seal_portable(start, stop):
+    original = STUDY / "widegrip-eval-src"
+    portable = STUDY / "widegrip-eval-portable-src"
+    for i in range(start, stop):
+        plan = read(STUDY / f"widegrip-test-{i}.json")
+        files = {}
+        for key, digest in plan["files"].items():
+            prefix = str(SANDBOX / original.name) + "/"
+            if key.startswith(prefix):
+                name = key[len(prefix):]
+                assert sha(original / name) == digest
+                replacement = sha(portable / name)
+                assert name == "pour_bottle_geometry.py" or replacement == digest
+                files[str(SANDBOX / portable.name / name)] = replacement
+            else:
+                files[key] = digest
+        write(STUDY / f"widegrip-portable-{i}.json", dict(plan, files=files))
+
+
 def run(split,start,stop):
     for i in range(start,stop):
         label=f"widegrip-{split}-{i}"
@@ -102,10 +121,11 @@ def run(split,start,stop):
 if __name__=="__main__":
     parser=argparse.ArgumentParser()
     parser.add_argument("action",choices=["register","seal","run"])
-    parser.add_argument("split",choices=["demo","feedback","pilot","test"])
+    parser.add_argument("split",choices=["demo","feedback","pilot","test","portable"])
     parser.add_argument("start",type=int,nargs="?",default=0)
     parser.add_argument("stop",type=int,nargs="?")
     args=parser.parse_args()
     if args.action=="register":write(DEST/"fixtures.json",fixtures())
+    elif args.action=="seal" and args.split=="portable":seal_portable(args.start, args.stop or 12)
     elif args.action=="seal":seal(args.split)
     else:run(args.split,args.start,args.stop if args.stop is not None else (8 if args.split=="demo" else 12))

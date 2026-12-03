@@ -37,7 +37,13 @@ def audit():
     tests=[];receipts=[];hashes=set()
     for i in range(12):
         label=f"widegrip-test-{i}"
+        original_manifest = read(STUDY / (label + ".json"))
+        portable = f"widegrip-portable-{i}"
+        if (STUDY / (portable + ".json")).exists():
+            assert not list((HOST / "outputs/shape-flow-v1" / label).glob("*/*/metrics.json"))
+            label = portable
         manifest=read(STUDY/(label+".json"))
+        assert manifest["cases"] == original_manifest["cases"]
         a,b=manifest["cases"]
         def fixture(s):return {k:v for k,v in s.items() if k not in ("name","shape_policy")}
         assert fixture(a)==fixture(b) and "teacher_grasp_height_m" not in a

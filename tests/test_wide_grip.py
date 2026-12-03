@@ -26,6 +26,18 @@ class WideGripTests(unittest.TestCase):
         row=dict(bottle_pose_xyz=[1.,2.,3.],bottle_quat_xyzw=[0.,root,0.,root])
         self.assertAlmostEqual(grasp_height(row,[1.1,2.,3.]),100.)
 
+    def test_sealed_mass_allows_only_an_adjacent_float(self):
+        from math import inf, nextafter
+        fixture = dict(bottle=True, bottle_shape="pear")
+        geometry = declared_geometry(fixture)
+        adjacent = nextafter(geometry["mass_kg"], inf)
+        for expected, accepted in ((adjacent, True), (nextafter(adjacent, inf), False)):
+            saved = dict(geometry, mass_kg=expected)
+            actual = declared_geometry(dict(fixture, declared_bottle_geometry=saved))
+            self.assertEqual(actual == saved, accepted)
+        changed = dict(geometry, lip_height_m=nextafter(geometry["lip_height_m"], inf))
+        self.assertNotEqual(declared_geometry(dict(fixture, declared_bottle_geometry=changed)), changed)
+
     def test_new_profiles_keep_the_opening_and_declared_diameters(self):
         for name,outer in (("decanter",.148),("pear",.154)):
             g=declared_geometry(dict(bottle_shape=name,bottle=True))

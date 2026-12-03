@@ -30,6 +30,12 @@ Twelve new paired fixtures cross three geometries (straight control, unseen deca
 - **First 2 mL spill-free** requires a stable lift before 2 mL net arrives and no measured spill up to that time. Later losses count against full-task success.
 - **Complete zero-spill pour** requires stable lift, sustained contact, delivery, the intended stop and physical fill or depletion criterion, cup headroom, upright side placement, release, policy completion and zero particles lost. The original inclusive two-particle metric is also preserved in each trial record.
 
+### Development and first four pairs
+
+On the separate decanter pilot, both controllers proposed an upper grip at 94 mm. Chained lifted at 97 mm and then opened the fingers, losing support before transport. Unified missed its grasp. Neither delivered liquid. On the first four registered matched starts, chained lifted 4/4 and unified lifted 0/4. Chained's measured hand heights were 48.0 mm on both straight controls and 97.6 mm on both decanter starts. Neither controller reached the first 2 mL. [Pilot](../evidence/bottle-size-A/widegrip-pilot.json) · [Four paired starts](../evidence/bottle-size-A/widegrip-first-four.json)
+
+The first pear launch stopped before either policy observed a frame. Ubuntu and Isaac Sim agreed on the profile, dimensions and inertia. They differed by one binary64 step on the derived mass and shell volume. For pairs 4–11 the validator accepts the registered value only when the two scalar values are adjacent representable floats. The input profiles, fixtures, policy code and checkpoint hashes remain identical. All 24 registered cases passed the geometry check in the native runtime. The original launch log, eight completed recordings and both sets of hashed manifests are retained. [Preflight measurements and manifest hashes](../evidence/bottle-size-A/widegrip-first-four.json)
+
 ## Reproduction
 
 Use the existing Ubuntu study installation in `/home/kadir/aiworker-pouring-4070/learning/A-scale-dynamic-20261109-v1`. The original shape checkpoints, native HDF5 recordings, camera calibration, simulated robot USD, Isaac Sim 5.1 image and CUDA device are required. Copy the prior transport runtime to fresh `shape-flow-v1/widegrip-src` and `widegrip-eval-src` directories, also create `widegrip-feedback-src` for the corrected teacher, overlay the corresponding runtime files, and stage the training, scoring and fixture tools in the study directory. The isolated launcher is installed there as `run_widegrip_4090.py`. Generated manifests hash the complete source snapshot and assets. Preserve the original camera and particle resolution. Use new output directories for reproduction.
@@ -46,5 +52,13 @@ python3 widegrip_study.py seal pilot
 python3 widegrip_study.py run pilot 0 1
 python3 widegrip_study.py seal test
 python3 widegrip_study.py run test 0 12
+python3 score_wide_grip.py
+```
+
+For the archived December 3 run, pairs 0–3 use the original validator. To resume it after applying the portability fix, copy the original evaluation source to `shape-flow-v1/widegrip-eval-portable-src`, replace only `pour_bottle_geometry.py`, then run the following once with the original manifests still present.
+
+```sh
+python3 widegrip_study.py seal portable 4 12
+python3 widegrip_study.py run portable 4 12
 python3 score_wide_grip.py
 ```
