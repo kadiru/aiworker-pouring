@@ -16,9 +16,28 @@ The twelve test placements cross three shapes, normal and swapped object orders,
 
 For a physical transfer, the mouth must be above and inside the opening on five 20 Hz observations before the first measured arrival and remain there through a 2 mL net gain. Both fingers must contact the bottle in at least 80% of that interval. The lift must be confirmed and the cup must retain at least 2 mL at trial end. The strict score additionally requires zero lost particles through braking and settling. Counts of physically supported visual calls use the measured cup gain at the action timestamp. [Registered positions and hashes](../evidence/bottle-size-A/transport-registration-v1.json)
 
+## Paired results, December 2, 2026
+
+Each controller faced the same 12 fresh placements in Isaac Sim on the RTX 4090. Both grasped and moved the mouth over the opening in 12/12. Both then held the mouth over the rim through a measured 2 mL transfer in 10/12, with bilateral finger contact on every sampled frame of the scored interval. The previous paired study recorded zero transfers in 24 trials. [Fresh trials and recording hashes](../evidence/bottle-size-A/transport-fresh-v1.json)
+
+| Fresh outcome | Flat | Routed |
+| --- | ---: | ---: |
+| Held transfer of at least 2 mL with zero spill | 10/12 | 9/12 |
+| Zero-spill transfer on straight bottles | 4/4 | 4/4 |
+| Zero-spill transfer on round-shouldered bottles | 4/4 | 4/4 |
+| Zero-spill transfer on held-out bulb flasks | 2/4 | 1/4 |
+| Braked on visual confirmation with at least 2 mL in the cup | 9/12 | 9/12 |
+| Total liquid spilled across all trials | 0 mL | 5.73 mL |
+
+All 18 visual brake calls were supported by physics. They came 0.40–1.35 s after the first 2 mL, at measured cup gains of 3.59–8.46 mL. All 18 of those trials finished spill-free. Both policies braked on timeout in three bulb-flask layouts. In the normal 80 mL start, the flat and routed observers estimated 2.78 and 2.09 mL at timeout while the cup had gained 22.52 and 25.81 mL. The routed trial first hit the table at 20.655 s and braked at 21.005 s. It lost 983 particles. Across all four 28 mL flask trials, maximum measured tilt ranged from 119.5° to 126.3°, and all the drink stayed in the flask. The swapped 80 mL start gave both policies a visually confirmed, spill-free transfer. [Per-trial brake audit](../evidence/bottle-size-A/transport-brakes-v1.json)
+
+Both controllers also passed both development placements. All 28 development and fresh recordings were rehashed and rescored against their manifests. The isolated fit ran for 1.98 elapsed minutes, development for 16.37 minutes and fresh evaluation for 111.87 minutes. These are machine times. The 4090 was released at completion. All outcomes are simulated. This study ended after braking and settling upright. Near-full and empty stopping and returning the bottle to the table remain separate full-task milestones. [Development evidence](../evidence/bottle-size-A/transport-development-v1.json)
+
+Next, collect separate bulb-flask development data across low starting inventories, tilt angles and views of the cup during flow. Validate the angle needed to start flow and the cup-gain estimate before repeating a fresh paired comparison.
+
 ## Reproduction
 
-Use the existing Ubuntu shape-study installation and native HDF5 recordings. From `/home/kadir/aiworker-pouring-4070/learning/A-scale-dynamic-20261109-v1`, copy `shape-flow-v1/dagger-src` to a new `shape-flow-v1/transport-src` directory and overlay `runtime/src/{pour_transport,pour_size_autonomy,run_fountain}.py`. Copy `tools/{fit_transport,transport_study}.py` to the study directory and install the tracked isolated launcher there as `run_transport_4090.py`. The existing host helpers `shape_dagger_study.py`, `summarize_dagger_study.py`, `shape_robot_batch.py` and `gpu_priority_guard.py` are required. Use fresh output directories for reproduction.
+Use the existing Ubuntu shape-study installation and native HDF5 recordings. From `/home/kadir/aiworker-pouring-4070/learning/A-scale-dynamic-20261109-v1`, copy `shape-flow-v1/dagger-src` to a new `shape-flow-v1/transport-src` directory and overlay `runtime/src/{pour_transport,pour_size_autonomy,run_fountain}.py`. Copy `tools/{fit_transport,transport_study,audit_transport_stops}.py` to the study directory and install the tracked isolated launcher there as `run_transport_4090.py`. The existing host helpers `shape_dagger_study.py`, `summarize_dagger_study.py`, `shape_robot_batch.py` and `gpu_priority_guard.py` are required. Use fresh output directories for reproduction.
 
 ```sh
 mkdir shape-flow-v1/transport-v1
@@ -26,5 +45,5 @@ python3 run_transport_4090.py --gpu 4090 --label transport-fit-v1 --helper fit_t
 python3 transport_study.py seal 1
 python3 transport_study.py dev 1
 python3 transport_study.py test 1
+python3 audit_transport_stops.py 1
 ```
-
