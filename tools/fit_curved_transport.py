@@ -126,6 +126,9 @@ def main():
                             expert_rates=rates,samples_sha256=receipt["samples_sha256"]))
     x,y,stages=stack(parts); xv,yv,sv=stack(validations)
     model=TransportPolicy(True,feature_count=x.shape[1]).cuda()
+    warmstart=DEST/"geometry-motion.pt"
+    assert sha(warmstart)==read(DEST/"geometry-fit.json")["checkpoint_sha256"]
+    model.load_state_dict(torch.load(warmstart,map_location="cuda",weights_only=True))
     opt=torch.optim.AdamW(model.parameters(),lr=.002,weight_decay=.001)
     best=float("inf")
     for epoch in range(65):
@@ -159,7 +162,7 @@ def main():
     path=DEST/"transport.pt"
     with path.open("xb") as f:torch.save(saved,f)
     write(DEST/"fit.json",dict(device=torch.cuda.get_device_name(),seed=SEED,epochs=65,
-        initial_episodes=len(train), side_entry_episodes=len(supplemental),
+        warmstart_sha256=sha(warmstart), initial_episodes=len(train), side_entry_episodes=len(supplemental),
         shapes_with_held_training_states=sum(bool(s["held_states"]) for s in sources),
         total_states=len(x),measured_held_states=sum(s["held_states"] for s in sources),
         corrective_states=30*512,independent_corrective_validation_states=len(xv),validation=validation,
