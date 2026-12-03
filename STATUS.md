@@ -4,6 +4,8 @@ Updated December 3, 2026 (America/Los_Angeles).
 
 For the illustrated pouring cycle, control architecture, study comparisons and a runnable offline example, start with the [project guide](README.md).
 
+**Native training across all 30 curved bottles, December 3.** The Isaac Sim teacher lifted and delivered at least 2 mL on every shape in 35 trials. A side entry let the FFW-BG2 grasp below wide shoulders. A two-head transport and tilt policy trained on the RTX 4090 using 7,557 measured held states and 15,360 corrections. Seven independent camera-guided starts were reserved for scoring the learned checkpoint. [Training and evidence](docs/CURVED_BOTTLES.md)
+
 **Transport pretraining on 30 curved bottle shapes, December 3.** On the RTX 4090, a two-head controller fitted 17,280 sampled lateral-motion and tilt targets across 30 CAD profiles and three source fills per profile. On 5,760 separate sampled states the mean absolute action errors were 0.039 mm and 0.043°. Native dynamic demonstration collection and camera-policy evaluation follow this geometric warm-start. [Fit measurements](evidence/bottle-size-A/curves-geometry-fit.json)
 
 **30 curved bottles in the transport curriculum.** Ten bottom-curved, ten top-curved and ten double-curved profiles passed the upright mesh check at the frozen selector's preferred height. The native study reserves separate placements for autonomous evaluation and holds the original hourglass out of training. [Illustrated study](docs/CURVED_BOTTLES.md)
