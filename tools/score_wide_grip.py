@@ -1,4 +1,5 @@
 """Audit matched wide-base tests using physical measurements withheld from both actors."""
+import argparse
 import statistics
 
 from score_shape_policies import score as full_score
@@ -85,4 +86,40 @@ def audit():
     print(counts)
 
 
-if __name__=="__main__":audit()
+def audit_teachers(split):
+    rows=[]
+    receipts=[]
+    for i in range(8 if split=="demo" else 4):
+        label=f"widegrip-{split}-{i}"
+        receipts.append(run_receipt(label))
+        f,=(HOST/"outputs/shape-flow-v1"/label).glob("*/*/metrics.json")
+        folder=f.parent
+        m=read(f);spec=read(folder/"parameters.json");samples=read(folder/"samples.json")
+        target=read(STUDY/(label+".json"))["cases"][0]
+        assert m["policy"]["teacher_fallback"] and all(spec[k]==v for k,v in target.items())
+        assert not m["scene"]["bottle_kinematic"] and not m["scene"]["bottle_attachment_joints"]
+        quantum=m["spill"]["particle_quantum_ml"]
+        lift,two,early=markers(samples,quantum)
+        last=samples[-1]
+        row=dict(name=spec["name"],shape=spec["bottle_shape"],height_scale=spec["bottle_height_scale"],
+                 commanded_grasp_mm=1000*spec["teacher_grasp_height_m"],start_ml=spec["initial_ml"],
+                 goal=spec["expected_stop"],actual_reason=m["bottle_result"]["stop_reason"],
+                 stable_lift=lift is not None,first_2ml_s=samples[two]["t"] if two is not None else None,
+                 early_spill_particles=early,final_gain_ml=last["cup_ml"]-samples[0]["cup_ml"],
+                 final_height_fraction=last["cup_fill_fraction"],final_bottle_ml=last["bottle_ml"],
+                 final_tilt_deg=last["bottle_tilt_deg"],peak_tilt_deg=max(abs(s["bottle_tilt_deg"]) for s in samples),
+                 bilateral_fraction_during_pour=m["bilateral_fraction_during_pour"],
+                 lost_particles=round(max(m["spill"]["ever_table_ml"],m["spill"]["final_outside_ml"])/quantum),
+                 controller_finished=m["policy"]["done"],recording_sha256=sha(folder/"episode.hdf5"),
+                 manifest_sha256=sha(STUDY/(label+".json")))
+        rows.append(row)
+    write(DEST/(split+"-outcomes.json"),dict(scope="Privileged Isaac Sim teacher demonstrations",cases=rows,receipts=receipts))
+    print(split,len(rows),"stable",sum(r["stable_lift"] for r in rows),"zero loss",sum(r["lost_particles"]==0 for r in rows))
+
+
+if __name__=="__main__":
+    parser=argparse.ArgumentParser()
+    parser.add_argument("--teachers",choices=["demo","feedback"])
+    split=parser.parse_args().teachers
+    if split:audit_teachers(split)
+    else:audit()

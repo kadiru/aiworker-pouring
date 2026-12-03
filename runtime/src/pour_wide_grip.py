@@ -112,7 +112,13 @@ class WideGripActor:
                           obs["task_world_T_camera"],self.focal,self.bottle,self.cup,q,obs["joint_vel"],t-self.start,self.anchors)
         self.past.append(rgb)
         if self.saved["routed"] and not self.grasper.confirmed:
-            action,diag=self.grasper.step(obs,robot,t,self)
+            try:
+                action,diag=self.grasper.step(obs,robot,t,self)
+            except ValueError as error:
+                self.grasp_aborted=True
+                action=np.degrees(q)
+                diag=dict(t=t,mode="grasp_unreachable",stop_latched=None,visual_lift_confirmed=False,error=str(error))
+            self.grasp_aborted |= t-self.start>=8. and not self.grasper.confirmed
             tcp,_=self.fk.fk(q[:7])
             robot.phase=diag["mode"]
             self.diagnostics.append(dict(diag,selected_grasp_m=self.height,hand_world_xyz=tcp.tolist()))

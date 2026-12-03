@@ -13,6 +13,10 @@ class Mentor:
         if declared not in (("demo","shape_demo"),("mechanical_control","shape_feasibility")):
             raise ValueError("The privileged mentor requires a demonstration or mechanical control")
         self.feasibility=declared[0]=="mechanical_control"
+        self.feedback=None
+        if spec.get("feedback_demonstration"):
+            from pour_grip_teacher import FlowTeacher
+            self.feedback=FlowTeacher(spec)
         self.cap_start=None
         self.return_error=None
         self.trigger=None
@@ -30,7 +34,13 @@ class Mentor:
         self.history.append((t,q[:7].copy()))
         reading=robot.last_observation
         reason=None
-        if reading and robot.verified and robot.command_angle>60 and self.terminal is None:
+        feedback_action=None
+        if self.feedback and reading and robot.verified and t>=3.3 and self.terminal is None and not self.return_error:
+            try:
+                feedback_action,reason=self.feedback.action(obs,robot,reading,t)
+            except ValueError as error:
+                self.return_error=str(error)
+        elif self.feedback is None and reading and robot.verified and robot.command_angle>60 and self.terminal is None:
             if reading["cup_fill_fraction"]>=.9:
                 reason="cup_near_full"
             elif reading["bottle_ml"]<=robot.spec["spacing"]**3*1e6:
@@ -51,6 +61,8 @@ class Mentor:
                 robot.reason="return_unreachable"
         if self.return_error:
             target=robot.command;mode="Return planning failed"
+        elif self.terminal is None and feedback_action is not None:
+            target=feedback_action;mode="Pour control: feedback"
         elif self.terminal is None:
             robot.drive(t)
             target=robot.command

@@ -1,8 +1,10 @@
 # AIWorker — Pouring & Al-Jazari — Status
 
-Updated December 2, 2026 (America/Los_Angeles).
+Updated December 3, 2026 (America/Los_Angeles).
 
 For the illustrated pouring cycle, control architecture, study comparisons and a runnable offline example, start with the [project guide](README.md).
+
+**December 3 wide-base demonstration controls.** The open gripper and palm intersect the new decanter and pear at the former 48 mm grasp height. In eight privileged Isaac Sim decanter trials on the 4090, upper grips at 94–112 mm gave eight physically stable lifts. Three reached the first 2 mL without a spill and every trial lost particles by the end. Four additional closed-loop teacher trials target mouth drift during tilt. The separate chained/unified comparison uses twelve matched starts, including a withheld pear family. [Study](docs/WIDE_BASE_GRASPS.md) · [Eight teacher trials](evidence/bottle-size-A/widegrip-teacher.json)
 
 **December 2 first 2 mL study.** With the grasp frozen, the flat and routed controllers each grasped 12/12 and held the mouth over the cup through a measured transfer in 10/12 fresh matched Isaac Sim trials on the RTX 4090. The flat controller completed 10/12 spill-free and the routed controller 9/12. Each braked on a correct visual confirmation in 9/12 trials. All 16 straight and round-shouldered trials passed. The four low-fill bulb-flask trials transferred zero liquid. On the normal 80 mL flask both controllers missed the visual stop and the routed controller spilled 5.73 mL. Next, calibrate flow onset and visual confirmation on separate bulb-flask development cases. [Study and reproduction](docs/TRANSPORT_2ML.md) · [Fresh recordings and scores](evidence/bottle-size-A/transport-fresh-v1.json)
 

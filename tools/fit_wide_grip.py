@@ -39,6 +39,10 @@ def load_splits():
         p,=Path("/workspace/outputs/shape-flow-v1").glob(f"widegrip-demo-{i}/*/*/metrics.json")
         new.append(p.parent)
         (val if i in (4,7) else train).append(p.parent)
+    for i in range(4):
+        p,=Path("/workspace/outputs/shape-flow-v1").glob(f"widegrip-feedback-{i}/*/*/metrics.json")
+        train.append(p.parent)
+        new.append(p.parent)
     assert all(read(p/"parameters.json").get("bottle_shape")!="pear" for p in train+val)
     return train,val,new
 
@@ -49,8 +53,20 @@ def teacher_quality(folder):
     gain=samples[-1]["cup_ml"]-samples[0]["cup_ml"]
     loss=max(m["spill"]["final_outside_ml"],m["spill"]["ever_table_ml"])/m["spill"]["particle_quantum_ml"]
     verified=bool(m["grasp_verified"])
-    return {"grasp":verified,"gain_ml":gain,"spill_particles":round(loss),
-            "utility":float(verified)*(.25+.45*float(gain>=2)+.30*float(gain>=2 and loss<.5))}
+    final=samples[-1]
+    quantum=m["spill"]["particle_quantum_ml"]
+    goal=m["expected_stop"]
+    reached=(final["cup_fill_fraction"]>=.90 if goal=="cup_near_full" else final["bottle_ml"]<=2*quantum)
+    spec=read(folder/"parameters.json")
+    offset=np.linalg.norm(np.array(final["bottle_pose_xyz"][:2])-spec["cup_world"][:2])
+    placed=(.12<=offset<=.29 and abs(final["bottle_base_height_m"])<=.005 and abs(final["bottle_tilt_deg"])<8
+            and max(abs(v) for v in final["joint_positions_deg"][7:])<10 and not final["both_fingers"])
+    completed=(m["policy"]["done"] and m["bottle_result"]["stop_reason"]==goal and reached and placed)
+    efficiency=max(0.,gain)/max(1e-6,max(0.,gain)+loss*quantum)
+    contact=float(m["bilateral_fraction_during_pour"])
+    utility=float(verified)*(.15+.20*contact+.65*float(gain>=2)*efficiency*(.40+.25*float(completed)+.35*float(loss<.5)))
+    return {"grasp":verified,"gain_ml":gain,"spill_particles":round(loss),"completed_return_and_goal":bool(completed),
+            "utility":utility}
 
 
 def fit_grasp(train):
@@ -139,7 +155,19 @@ def episode(folder,rank,neck,rim,table_z):
         anchors=landmarks(obs["task_image"][0],task[0],s["task_camera_focal_m"],cup,bottle,table_z,neck,rim)
         images=[]; features=[]; targets=[]; stages=[]; reasons=[]; monitors=[]
         older=[]
-        for i in range(0,len(times)-HORIZON,STRIDE):
+        # Keep clean demonstration prefixes. A slipped grip or table spill can teach
+        # the ranker about a bad choice, but its subsequent trajectory is a poor action label.
+        end=len(times)
+        misses=0
+        if s.get("wide_grasp_study"):
+            quantum=s["spacing"]**3*1e6
+            for k,(state,action) in enumerate(zip(samples,dec)):
+                pouring=action["mode"].startswith("Pour control")
+                misses=misses+1 if pouring and state["grasp_verified"] and not state["both_fingers"] else 0
+                if misses>=6 or state["ever_table_ml"]>2*quantum+1e-8:
+                    end=k
+                    break
+        for i in range(0,end-HORIZON,STRIDE):
             mode=dec[i]["mode"]
             if mode=="Return planning failed":break
             stage=stage_label(mode)
@@ -170,7 +198,7 @@ def dataset(paths,rank,neck,rim,table_z):
         records.append(dict(name=p.name,rows=n))
         if not n:continue
         part=(*part[:-1],part[-1]+offset);offset+=n;parts.append(part)
-        weights.extend([7. if "widegrip-demo-" in p.name else 1.]*n)
+        weights.extend([7. if "widegrip-" in p.name else 1.]*n)
     data=[torch.as_tensor(np.concatenate(values),device="cuda") for values in zip(*parts)]
     return data,torch.tensor(weights,device="cuda"),records
 

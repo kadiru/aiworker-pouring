@@ -42,16 +42,26 @@ def fixtures():
 def seal(split):
     source=read(STUDY/"transport-v1-test-0.json")
     files={k:v for k,v in source["files"].items() if "/transport-src/" not in k and "/transport-v1/" not in k}
-    runtime = SRC if split=="demo" else STUDY/"widegrip-eval-src"
+    teacher=split in ("demo","feedback")
+    runtime = SRC if split=="demo" else STUDY/("widegrip-feedback-src" if teacher else "widegrip-eval-src")
     for p in runtime.glob("*.py"):
         files[str(SANDBOX/runtime.name/p.name)]=sha(p)
-    if split!="demo":
+    if not teacher:
         for name in ("chained","unified"):
             p=DEST/(name+".pt")
             files[str(SANDBOX/DEST.name/p.name)]=sha(p)
     rows = read(DEST/"fixtures.json")
     if split == "test" and (DEST/"additional-fixtures.json").is_file():
         rows += read(DEST/"additional-fixtures.json")
+    if split=="feedback":
+        demos=[r["spec"] for r in rows if r["split"]=="demo"]
+        addition=[]
+        for i,(index,grip) in enumerate(((0,.100),(2,.100),(5,.106),(6,.100))):
+            s=dict(demos[index],teacher_grasp_height_m=grip,feedback_demonstration=True,max_seconds=44.,seed=628100+i)
+            s["cup_world"]=[s["cup_world"][0]+.006,s["cup_world"][1]-.008,s["cup_world"][2]]
+            s["source_xy"]=[s["source_xy"][0]+.005,s["source_xy"][1]-.004]
+            addition.append(dict(split=split,index=i,spec=s))
+        rows=addition
     if split=="pilot":
         s=dict(next(row["spec"] for row in rows if row["split"]=="demo"))
         s.pop("teacher_grasp_height_m")
@@ -62,7 +72,7 @@ def seal(split):
         i=row["index"];s=row["spec"]
         label=f"widegrip-{split}-{i}"
         cases=[]
-        if split=="demo":
+        if teacher:
             cases=[dict(s,name=label)]
         else:
             for arch in (("chained","unified") if i%2==0 else ("unified","chained")):
@@ -92,7 +102,7 @@ def run(split,start,stop):
 if __name__=="__main__":
     parser=argparse.ArgumentParser()
     parser.add_argument("action",choices=["register","seal","run"])
-    parser.add_argument("split",choices=["demo","pilot","test"])
+    parser.add_argument("split",choices=["demo","feedback","pilot","test"])
     parser.add_argument("start",type=int,nargs="?",default=0)
     parser.add_argument("stop",type=int,nargs="?")
     args=parser.parse_args()

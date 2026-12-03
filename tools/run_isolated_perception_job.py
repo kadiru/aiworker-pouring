@@ -101,6 +101,7 @@ def main():
                     assert revision.isdigit() and int(revision) >= 1
                     runtime = 'transport-src' if revision == '1' else 'transport-src-v'+revision
                 if a.shape_batch.startswith('widegrip-'):runtime='widegrip-src'
+                if a.shape_batch.startswith('widegrip-feedback-'):runtime='widegrip-feedback-src'
                 if a.shape_batch.startswith(('widegrip-test-','widegrip-pilot-')):runtime='widegrip-eval-src'
                 if a.shape_batch.startswith('feasibility-'):runtime='feasibility-src'
                 more = ['--group-add','1000','-v',str(STUDY/'shape-flow-v1'/runtime)+':/workspace/src:ro',
