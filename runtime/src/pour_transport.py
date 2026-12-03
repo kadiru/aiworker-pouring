@@ -91,6 +91,9 @@ class TransportActor(LiveActor):
             height = rank.select(bottle)
             self.bottle = dict(bottle, grasp_height_m=height)
             self.grasp_servo.grasp_height = height
+            if self.saved.get("curve_side_entry"):
+                from pour_workspace_path import side_entry_distance
+                self.grasp_servo.side_entry_m = side_entry_distance(bottle, height)
             self.shape_inputs = profile_features(self.bottle)
             self.commanded_lip = None
         self.motion = TransportPolicy(self.saved["routed"], 5+len(self.shape_inputs)).cuda().eval()

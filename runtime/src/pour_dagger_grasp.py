@@ -53,6 +53,7 @@ class GraspServo:
         self.lip=bottle["lip_height_m"]
         self.grasp_height=bottle["grasp_height_m"]
         self.table_z=adapter["table_z"]
+        self.side_entry_m=0.
         self.stage="locate"
         self.initial=[]
         self.votes=0
@@ -86,7 +87,8 @@ class GraspServo:
                     actor.fk.q=np.array([-.25,-.45,-.15,-1.4,0.,.25,0.])
                     self.grasp=np.radians(actor.fk.solve_pose(current+self.correction,WRIST))
                     self.lift=np.array([np.radians(actor.fk.solve_pose(self.base+[0,0,self.grasp_height+z],WRIST)) for z in np.linspace(0,.044,9)])
-                    self.approach=clearance_approach(actor.fk,self.home,self.grasp,clearance_m=.07,level_transit=True)
+                    self.approach=clearance_approach(actor.fk,self.home,self.grasp,clearance_m=.07,level_transit=True,
+                                                     side_entry_m=self.side_entry_m)
                     self.stage="approach";self.mark=t
         elif self.stage=="approach":
             arm=path_at(self.approach,ease((t-self.mark)/1.65))

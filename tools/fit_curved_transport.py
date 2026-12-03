@@ -79,6 +79,9 @@ def main():
     receipts=read(DEST/"train-outcomes.json")
     assert len(train)==len(receipts)==len({s["bottle_shape"] for s in train})==30
     assert all(s["bottle_shape"]!="hourglass" for s in train)
+    supplemental=read(DEST/"repair-outcomes.json")
+    extra={r["shape"]:r for r in supplemental}
+    assert len(extra)==len(supplemental) and set(extra)<=set(s["bottle_shape"] for s in train)
     collected=[]
     for s,receipt in zip(train,receipts):
         name=s["bottle_shape"]
@@ -86,7 +89,25 @@ def main():
         p,=Path("/workspace/outputs/shape-flow-v1").glob(s["name"]+"/*/*/metrics.json")
         actual=read(p.parent/"parameters.json")
         assert all(actual[k]==v for k,v in s.items())
-        collected.append(episode(s,p.parent,catalog["shapes"][name]["grasp_mm"],receipt))
+        grasp_mm=catalog["shapes"][name]["grasp_mm"]
+        bottle,states,rates=episode(s,p.parent,grasp_mm,receipt)
+        if name in extra:
+            r=extra[name]
+            plan=STUDY/(r["receipt"]["label"]+".json")
+            assert sha(plan)==r["manifest_sha256"] and not receipt["physical_lift"]
+            spec,=read(plan)["cases"]
+            assert spec["bottle_shape"]==name and spec["study_split"]=="demo"
+            path,=p.parents[3].glob(spec["name"]+"/*/*/metrics.json")
+            actual=read(path.parent/"parameters.json")
+            assert all(actual[k]==v for k,v in spec.items())
+            geometry,more,new_rates=episode(spec,path.parent,grasp_mm,r)
+            assert geometry==bottle
+            states=np.vstack((states,more))
+            for key in ("lateral","tilt"):
+                rates[key].extend(new_rates[key])
+            if new_rates["onset"] is not None:
+                rates["onset"]=new_rates["onset"]
+        collected.append((bottle,states,rates))
     laterals=np.concatenate([r["lateral"] for _,_,r in collected])
     tilts=np.concatenate([r["tilt"] for _,_,r in collected])
     onsets=[r["onset"] for _,_,r in collected if r["onset"] is not None]
@@ -100,6 +121,7 @@ def main():
         parts.append(examples(bottle,np.vstack((measured,corrected)),rates))
         validations.append(examples(bottle,perturbed_states(rng,160),rates))
         sources.append(dict(shape=spec["bottle_shape"],episode=spec["name"],held_states=len(measured),
+                            side_entry_episode=extra.get(spec["bottle_shape"],{}).get("receipt",{}).get("label"),
                             corrective_states=len(corrected),measured_onset_deg=raw["onset"],
                             expert_rates=rates,samples_sha256=receipt["samples_sha256"]))
     x,y,stages=stack(parts); xv,yv,sv=stack(validations)
@@ -132,11 +154,13 @@ def main():
     saved["transport"].update(motion=selected,rim=wide["rim"],frozen_grasp_rank=wide["rank"])
     saved.update(study_bottles=[v["geometry"] for v in catalog["shapes"].values()],
         study_cups=[row["spec"]["declared_cup_geometry"] for row in placements],
-        model_version="curves_transport_v1",step=validation["epoch"],
+        model_version="curves_transport_v1",curve_side_entry=True,step=validation["epoch"],
         inputs="RGB landmarks and cup-gain images, joint positions, known bottle and cup profiles, own commands")
     path=DEST/"transport.pt"
     with path.open("xb") as f:torch.save(saved,f)
     write(DEST/"fit.json",dict(device=torch.cuda.get_device_name(),seed=SEED,epochs=65,
+        initial_episodes=len(train), side_entry_episodes=len(supplemental),
+        shapes_with_held_training_states=sum(bool(s["held_states"]) for s in sources),
         total_states=len(x),measured_held_states=sum(s["held_states"] for s in sources),
         corrective_states=30*512,independent_corrective_validation_states=len(xv),validation=validation,
         frozen_grasp_checkpoint_sha256=sha(wide_path),parent_transport_sha256=sha(parent),

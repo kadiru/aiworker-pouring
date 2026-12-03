@@ -124,7 +124,7 @@ def run(split,start,stop):
         spec=read(folder/"parameters.json")
         assert all(spec[k]==v for k,v in expected.items())
         m=read(metric)
-        assert m["policy"]["teacher_fallback"]==(split=="train")
+        assert m["policy"]["teacher_fallback"]==(split!="test")
         assert not m["scene"]["bottle_kinematic"] and not m["scene"]["bottle_attachment_joints"]
         if split=="test":
             result=score(folder,spec,"chained")
@@ -137,8 +137,9 @@ def run(split,start,stop):
                         states=len(samples),samples_sha256=sha(folder/"samples.json"))
         records.append(dict(**result,receipt=receipt,manifest_sha256=sha(plan)))
         print(label,spec["bottle_shape"],"lift",m["grasp_verified"],"peak gain",round(result["peak_gain_ml"],2),"spill",result["spill_particles"],flush=True)
-    if start==0 and stop==(30 if split=="train" else len(TEST_NAMES)):
+    if split in ("train","test") and start==0 and stop==(30 if split=="train" else len(TEST_NAMES)):
         write(DEST/(split+"-outcomes.json"),records)
+    return records
 
 
 if __name__=="__main__":

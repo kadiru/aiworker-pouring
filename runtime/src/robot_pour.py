@@ -104,7 +104,8 @@ def build_path(stage, spec, include_planner=False):
     if spec.get('approach_clearance_m'):
         from pour_workspace_path import clearance_approach
         approach=np.degrees(clearance_approach(planner,np.radians(home),np.radians(grasp),
-            clearance_m=spec['approach_clearance_m'],level_transit=spec.get('protocol') in (17,18)))
+            clearance_m=spec['approach_clearance_m'],level_transit=spec.get('protocol') in (17,18),
+            side_entry_m=spec.get('side_entry_m', 0.)))
     return (approach,lift_path,tilt,planner) if include_planner else (approach,lift_path,tilt)
 
 

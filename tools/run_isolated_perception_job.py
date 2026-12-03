@@ -105,6 +105,7 @@ def main():
                 if a.shape_batch.startswith('widegrip-portable-'):runtime='widegrip-eval-portable-src'
                 if a.shape_batch.startswith(('widegrip-test-','widegrip-pilot-')):runtime='widegrip-eval-src'
                 if a.shape_batch.startswith('curves-'):runtime='curves-src'
+                if a.shape_batch.startswith('curves-repair-'):runtime='curves-repair-src'
                 if a.shape_batch.startswith('curves-test-'):runtime='curves-student-src'
                 if a.shape_batch.startswith('feasibility-'):runtime='feasibility-src'
                 more = ['--group-add','1000','-v',str(STUDY/'shape-flow-v1'/runtime)+':/workspace/src:ro',

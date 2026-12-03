@@ -13,6 +13,10 @@ Ten dimension sets vary the waist, lobe diameters, peak heights and bottle heigh
 - **Policy.** A two-head network learns lateral travel and tilt increments by supervised learning. Training uses contact-supported states from demonstrations plus 512 sampled corrective states per profile. Labels reflect measured motion rates and flow onset where available. They teach alignment before tilt and slower motion near flow onset. The gripper remains commanded closed during transport. The arm position target advances under load to compensate for wrist sag. An existing visual gain estimator initiates upright braking.
 - **Evaluation.** Before fitting, register six fresh placements on training shapes (two per family) and one placement of the original hourglass. The hourglass contributes no training rows. Score stable grasp, arrival over the rim, initial delivery and spills from simulator measurements withheld from the actor. The strict metric requires a visually and physically confirmed grasp, five consecutive 20 Hz samples above the opening before first gain, containment through the first 2 mL, at least 80% bilateral contact in that window, at least 2 mL retained and zero spill over the trial. The physical samples and camera decisions support separate diagnoses of missed grasps, missed transfer and premature visual stops.
 
+## Approaching a waist below a wide shoulder
+
+In the first demonstrations on a top-curved bottle and a double-curved bottle, vertical descent displaced the bottle by approximately 37 mm and 31 mm. Both stayed on the table despite contact with both fingers. With a side entry, the open hand descends beside the shoulder and then slides horizontally into the waist. On all 20 training placements with an upper lobe, 59 sampled arm poses cleared the upright bottle, cup and table. The dynamic runs measure whether the bottle actually lifts. [Full-hand path checks](../evidence/bottle-size-A/curves-side-entry.json)
+
 ## Reproduction
 
 The native study root is `/home/kadir/aiworker-pouring-4070/learning/A-scale-dynamic-20261109-v1`. Use the existing Isaac Sim 5.1 image, FFW-BG2 USD, native asset and calibration manifests, previous routed transport checkpoint, and frozen wide-grip chained checkpoint. Stage the training and student snapshots as `shape-flow-v1/curves-src` and `shape-flow-v1/curves-student-src`. Use a new output directory for a new experiment. Each native manifest hashes its source files and dependencies.
@@ -25,6 +29,9 @@ python3 run_curves_4090.py --gpu 4090 --helper curved_study.py --label curves-ca
 python3 curved_study.py register
 # In the CPU USD environment:
 python curved_study.py preflight
+# Stage the new planner in curves-repair-src and curves-student-src.
+# Run check_curved_entry.py in the CPU USD environment and save its JSON
+# output as shape-flow-v1/curves-v1/side-entry-check.json.
 python3 curved_study.py seal train
 python3 curved_study.py run train 0 30
 python3 run_curves_4090.py --gpu 4090 --helper fit_curved_transport.py --label curves-fit --seconds 2400 --minimum-free-gib 4
@@ -32,4 +39,4 @@ python3 curved_study.py seal test
 python3 curved_study.py run test 0 7
 ```
 
-The launcher is a study copy of `tools/run_isolated_perception_job.py`. It pins the RTX 4090 and yields to foreign compute. The initial setup of the second demonstration rejected an inherited template height scale before any control action. The registered shapes use their nominal dimensions. The corrected preflight verified the geometry for all 37 starts.
+Stage `tools/run_isolated_perception_job.py` as `curves_gpu_guard.py` alongside `tools/run_curves_4090.py` and `tools/curved_recovery.py`. Before fitting, the driver collects a side-entry demonstration for each failed training lift with a clear checked path. It pins the RTX 4090 and yields to foreign compute. The initial setup of the second demonstration rejected an inherited template height scale before any control action. The registered shapes use their nominal dimensions. The corrected preflight verified the geometry for all 37 starts.
