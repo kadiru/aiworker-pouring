@@ -1,8 +1,10 @@
 # AIWorker — Pouring & Al-Jazari — Status
 
-Updated: November 30, 2026 (America/Los_Angeles).
+Updated December 2, 2026 (America/Los_Angeles).
 
 For the illustrated pouring cycle, control architecture, study comparisons and a runnable offline example, start with the [project guide](README.md).
+
+**December 2 resume check.** Eight of 24 full-task Isaac Sim trials finished on November 30, covering both controllers on the four straight-bottle layouts. All eight lifted the bottle, none moved its held mouth over the rim, and none completed a pour. The eight HDF5 recordings and four successful container exits were verified. The training SSD had 21.24 GiB free. Ubuntu was running NVIDIA module 580.196.07 with 580.196.11 installed, and both NVML and the NVIDIA container preflight failed. Once the desktop update and reboot are complete and the 4090 is free, run `python3 shape_dagger_study.py test 1` in the Ubuntu study directory. It reuses the four completed pairs and resumes at layout 4. [Trial and preflight evidence](evidence/bottle-size-A/shape-dagger-partial-20261202.json)
 
 **Shared grasp correction, November 30.** On the RTX 4090 each controller passed all six fresh grasp-development layouts. All twelve simulated starts had bilateral contact, a visually confirmed lift, zero premature stops and zero lost particles. The shared correction was fitted to 2,094 observations from 67 demonstrations and 16 previous learner failures. The development gate admitted twelve fresh paired layouts for the complete grasp–pour–return comparison, including the held-out bulb flask. [Study](docs/SHAPE_GRASP_CORRECTION.md) · [Twelve development outcomes](evidence/bottle-size-A/shape-dagger-development.json)
 

@@ -45,6 +45,32 @@ def stop_measurements(samples, first_stop, quantum):
                 retained_ml_during_stable_tilt_limit=residual_at_limit)
 
 
+def transport_measurements(samples, spec):
+    """Offline geometry of the held bottle relative to the receiving rim."""
+    lip = spec["declared_bottle_geometry"]["lip_height_m"]
+    cup = spec["cup_world"]
+    rim = spec["declared_cup_geometry"]
+    best_offset = None
+    peak_tilt = None
+    over_rim = False
+    for row in samples:
+        if not (row["grasp_verified"] and row["both_fingers"] and row["bottle_base_height_m"] > .025):
+            continue
+        x, y, z, w = row["bottle_quat_xyzw"]
+        px, py, pz = row["bottle_pose_xyz"]
+        tilt = abs(row["bottle_tilt_deg"])
+        peak_tilt = tilt if peak_tilt is None else max(peak_tilt, tilt)
+        if pz + lip * (1 - 2 * (x*x + y*y)) <= cup[2] + rim["rim_z_m"]:
+            continue
+        dx = px + lip * 2 * (x*z + w*y) - cup[0]
+        dy = py + lip * 2 * (y*z - w*x) - cup[1]
+        lateral = math.hypot(dx, dy)
+        best_offset = lateral if best_offset is None else min(best_offset, lateral)
+        over_rim |= lateral <= rim["rim_radius_m"]
+    return dict(held_lip_over_rim=over_rim, best_held_lip_offset_m=best_offset,
+                peak_tilt_with_bilateral_lift_deg=peak_tilt)
+
+
 def main(revision):
     destination = STUDY / "dagger-v1"
     development = read(destination / f"dev-{revision}.json")
@@ -80,7 +106,8 @@ def main(revision):
                     bilateral_contact=any(item["both_fingers"] for item in samples),
                     premature_stop=r["premature_stop"], spill_particles=r["spill_particles"],
                     accepted=r.get("accepted"), strict=r.get("strict"), delivered_ml=r.get("delivered_ml"),
-                    failures=r.get("failures"), **stop_measurements(samples, first_stop, quantum)))
+                    failures=r.get("failures"), **stop_measurements(samples, first_stop, quantum),
+                    **transport_measurements(samples, read(folder / "parameters.json"))))
     summaries = {}
     for split, _, _ in splits:
         for arch in ("flat", "routed"):
@@ -91,6 +118,7 @@ def main(revision):
                 lost_particles=sum(r["spill_particles"] for r in group))
             if split == "test":
                 counts.update(transfers=sum(r["delivered_ml"] > 2 for r in group),
+                    held_lip_over_rim=sum(r["held_lip_over_rim"] for r in group),
                     accepted=sum(r["accepted"] for r in group), strict=sum(r["strict"] for r in group))
             summaries[f"{split}_{arch}"] = counts
     paired = None
