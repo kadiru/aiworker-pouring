@@ -76,7 +76,7 @@ def main():
     catalog=read(DEST/"catalog.json")
     placements=read(DEST/"placements.json")
     train=[r["spec"] for r in placements if r["split"]=="train"]
-    receipts=read(DEST/"train-outcomes.json")
+    receipts=read(DEST/"primary-outcomes.json")
     assert len(train)==len(receipts)==len({s["bottle_shape"] for s in train})==30
     assert all(s["bottle_shape"]!="hourglass" for s in train)
     supplemental=read(DEST/"repair-outcomes.json")
@@ -85,10 +85,12 @@ def main():
     collected=[]
     for s,receipt in zip(train,receipts):
         name=s["bottle_shape"]
-        assert receipt["shape"]==name and sha(STUDY/(s["name"]+".json"))==receipt["manifest_sha256"]
+        assert receipt["shape"]==name and sha(STUDY/receipt["executed_manifest"])==receipt["manifest_sha256"]
+        manifest_case,=read(STUDY/receipt["executed_manifest"])["cases"]
+        assert all(manifest_case[k]==v for k,v in s.items())
         p,=Path("/workspace/outputs/shape-flow-v1").glob(s["name"]+"/*/*/metrics.json")
         actual=read(p.parent/"parameters.json")
-        assert all(actual[k]==v for k,v in s.items())
+        assert all(actual[k]==v for k,v in manifest_case.items())
         grasp_mm=catalog["shapes"][name]["grasp_mm"]
         bottle,states,rates=episode(s,p.parent,grasp_mm,receipt)
         if name in extra:
@@ -121,6 +123,7 @@ def main():
         parts.append(examples(bottle,np.vstack((measured,corrected)),rates))
         validations.append(examples(bottle,perturbed_states(rng,160),rates))
         sources.append(dict(shape=spec["bottle_shape"],episode=spec["name"],held_states=len(measured),
+                            primary_side_entry_m=receipt["side_entry_m"],
                             side_entry_episode=extra.get(spec["bottle_shape"],{}).get("receipt",{}).get("label"),
                             corrective_states=len(corrected),measured_onset_deg=raw["onset"],
                             expert_rates=rates,samples_sha256=receipt["samples_sha256"]))

@@ -16,7 +16,7 @@ Ten dimension sets vary the waist, lobe diameters, peak heights and bottle heigh
 
 ## Approaching a waist below a wide shoulder
 
-In the first demonstrations on a top-curved bottle and a double-curved bottle, vertical descent displaced the bottle by approximately 37 mm and 31 mm. Both stayed on the table despite contact with both fingers. With a side entry, the open hand descends beside the shoulder and then slides horizontally into the waist. On all 20 training placements with an upper lobe, 59 sampled arm poses cleared the upright bottle, cup and table. The dynamic runs measure whether the bottle actually lifts. [Full-hand path checks](../evidence/bottle-size-A/curves-side-entry.json)
+In the first demonstrations on a top-curved bottle and a double-curved bottle, vertical descent displaced the bottle by approximately 37 mm and 31 mm. Both stayed on the table despite contact with both fingers. With a side entry, the open hand descends beside the shoulder and then slides horizontally into the waist. On all 20 training placements with an upper lobe, 59 sampled arm poses cleared the upright bottle, cup and table. Both corrected training trials lifted. The top-curved teacher trial reached 36.79 mL peak cup gain with zero particles spilled. The double-curved trial reached 22.93 mL with 23 particles spilled. For the remaining training placements in a family, the driver adopts side entry after that family's pilot verifies a lift. The registered poses, seeds, fills and autonomous layouts stay fixed. The collector records the executed manifest hash from the native container and keeps the original registration. [Full-hand path checks](../evidence/bottle-size-A/curves-side-entry.json)
 
 ## Reproduction
 
