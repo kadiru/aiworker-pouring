@@ -25,7 +25,42 @@ WIDE_BASE_PROFILES = {
                   (.053,.0356),(.061,.0186),(.101,.0186),(.109,.0346),
                   (.121,.0636),(.132,.0656),(.138,.0606),(.150,.009),(.155,.009)),
 }
+# Outer dimensions in millimetres. The ten sets vary grip girth, lobe size,
+# grip height and the lengths of the lower and upper sections independently.
+CURVED_SIZES = (
+    # grip OD, lower OD, upper OD, waist shift, lower peak shift, lip extension
+    (42, 144, 130, -3,  1,  3), (46, 128, 144,  3, -2, 10),
+    (44, 136, 120,  0,  3, -3), (48, 142, 132,  5,  0,  6),
+    (43, 120, 140, -5, -3, 12), (47, 132, 126, -2,  2,  0),
+    (45, 148, 136,  4, -1,  9), (42, 124, 118,  2,  3, -5),
+    (48, 138, 146, -4,  0, 13), (44, 130, 138,  1, -2,  4),
+)
+
+
+def curved_profiles():
+    profiles = {}
+    for index, (grip, lower, upper, waist, peak, extra) in enumerate(CURVED_SIZES, 1):
+        for family in ("bottom", "top", "double"):
+            bottom = lower if family != "top" else grip
+            shoulder = upper if family != "bottom" else grip
+            low = bottom - grip
+            high = shoulder - grip
+            # Each ring defines outer diameter. Only the final mouth is specified
+            # by its clear opening; conversion gives the inner radii used by PhysX.
+            rings = ((4, grip+.53*low), (16+peak, grip+.87*low),
+                     (31+peak, bottom), (43+waist, grip+.89*low),
+                     (54+waist, grip+.31*low), (62+waist, grip),
+                     (101+waist, grip), (110+waist, grip+.37*high),
+                     (122+extra, grip+.92*high), (133+extra, shoulder),
+                     (139+extra, grip+.81*high))
+            profile = tuple((z/1000, width/2000-WALL) for z, width in rings)
+            profiles[f"{family}_curve_{index:02d}"] = profile + (
+                ((151+extra)/1000, .009), ((157+extra)/1000, .009))
+    return profiles
+
+
 WALL = .0024
+CURVED_PROFILES = curved_profiles()
 GRASP_Z = .048
 FIXED_BAND_TOP = .065
 SIDES = 20
@@ -36,7 +71,7 @@ def resized_profile(height_scale, diameter_scale, shape="straight"):
     h, d = float(height_scale), float(diameter_scale)
     if not (math.isfinite(h) and math.isfinite(d) and .85 <= h <= 1.15 and .9 <= d <= 1.):
         raise ValueError("Bottle height must be in [0.85, 1.15] and diameter in [0.90, 1.00]")
-    profiles = {**BOTTLE_PROFILES, **WIDE_BASE_PROFILES}
+    profiles = {**BOTTLE_PROFILES, **WIDE_BASE_PROFILES, **CURVED_PROFILES}
     if shape not in profiles:
         raise ValueError(f"Unknown bottle shape {shape!r}")
     profile = profiles[shape]

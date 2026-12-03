@@ -42,10 +42,10 @@ class GainModel(nn.Module):
 
 class TransportPolicy(nn.Module):
     """Learn lateral step length and tilt increment in the observed cup frame."""
-    def __init__(self, routed):
+    def __init__(self, routed, feature_count=5):
         super().__init__()
         self.routed = routed
-        self.encoder = nn.Sequential(nn.Linear(5, 48), nn.SiLU(), nn.Linear(48, 32), nn.SiLU())
+        self.encoder = nn.Sequential(nn.Linear(feature_count, 48), nn.SiLU(), nn.Linear(48, 32), nn.SiLU())
         self.router = nn.Linear(32, 2)
         self.heads = nn.ModuleList(nn.Sequential(nn.Linear(32, 24 if routed else 48),
             nn.SiLU(), nn.Linear(24 if routed else 48, 2)) for _ in range(2 if routed else 1))
@@ -65,6 +65,15 @@ def motion_features(distance, tilt, gain, lip, radius):
             np.clip(gain/6., 0., 2.), lip/.125, radius/.025]
 
 
+def profile_features(bottle):
+    """Dimensionless cross sections and load geometry, available from the declared asset."""
+    from pour_bottle_geometry import WALL
+    profile = np.asarray(bottle["profile"])
+    lip = bottle["lip_height_m"]
+    radii = np.interp(np.array([.18, .40, .60, .80, .88])*lip, profile[:,0], profile[:,1])
+    return [*((radii+WALL)/.070), bottle["mass_kg"]/.45, bottle["grasp_height_m"]/lip]
+
+
 class TransportActor(LiveActor):
     def __init__(self, path, cup, bottle):
         super().__init__(path, cup, bottle)
@@ -73,7 +82,18 @@ class TransportActor(LiveActor):
         self.rim.load_state_dict(fitted["rim"])
         self.level = GainModel().cuda().eval()
         self.level.load_state_dict(fitted["level"])
-        self.motion = TransportPolicy(self.saved["routed"]).cuda().eval()
+        self.curved = "frozen_grasp_rank" in fitted
+        self.shape_inputs = []
+        if self.curved:
+            from pour_wide_grip import GraspRanker
+            rank = GraspRanker().cuda().eval()
+            rank.load_state_dict(fitted["frozen_grasp_rank"])
+            height = rank.select(bottle)
+            self.bottle = dict(bottle, grasp_height_m=height)
+            self.grasp_servo.grasp_height = height
+            self.shape_inputs = profile_features(self.bottle)
+            self.commanded_lip = None
+        self.motion = TransportPolicy(self.saved["routed"], 5+len(self.shape_inputs)).cuda().eval()
         self.motion.load_state_dict(fitted["motion"])
         self.first = None
         self.center = None
@@ -97,7 +117,7 @@ class TransportActor(LiveActor):
                                       robot.spec["cup_detail_focal_m"], self.cup, table)
         initial = level_image(self.first["cup_detail_encoded"], self.center, self.detail_cal)
         self.initial_level = torch.as_tensor(initial.copy(), device="cuda")[None]
-        self.target_xy = self.center + [0., -.008]
+        self.target_xy = self.center.copy() if self.curved else self.center + [0., -.008]
         self.first = None
 
     @torch.inference_mode()
@@ -126,7 +146,7 @@ class TransportActor(LiveActor):
         self.smoothed_gain = .7*self.smoothed_gain + .3*gain
         features = motion_features(distance, tilt, self.smoothed_gain, self.bottle["lip_height_m"],
                                    self.bottle["outer_body_diameter_m"]/2)
-        rates, gate = self.motion(torch.tensor([features], dtype=torch.float32, device="cuda"))
+        rates, gate = self.motion(torch.tensor([features+self.shape_inputs], dtype=torch.float32, device="cuda"))
         lateral_mm, angle_step = (rates[0].cpu().numpy()*[4., 2.]).tolist()
         self.votes = self.votes+1 if self.smoothed_gain >= 3.5 and prob >= .65 and tilt >= 64. else 0
         if self.votes >= 4 and not self.braking:
@@ -139,7 +159,8 @@ class TransportActor(LiveActor):
         if self.braking:
             self.phase_angle = max(0., self.phase_angle-2.4)
         elif distance < .007 and self.rim_confidence >= .45:
-            self.phase_angle = min(134., max(0., tilt)+4., self.phase_angle+angle_step)
+            limit, lead = (155., 7.) if self.curved else (134., 4.)
+            self.phase_angle = min(limit, max(0., tilt)+lead, self.phase_angle+angle_step)
         # Keep the dynamic bottle bottom above the rim throughout the rotation.
         rot = Rotation.from_euler("x", -self.phase_angle, degrees=True).as_matrix()
         target_up = rot[:, 2]
@@ -150,6 +171,21 @@ class TransportActor(LiveActor):
                                   + radius*math.sin(rad))
         xy = lip[:2] + delta*min(1., lateral_mm*.001/max(distance, 1e-8))
         z = lip[2]+np.clip(self.grasp_servo.table_z+height-lip[2], -.003, .003)
+        if self.curved:
+            # Advance a persistent setpoint under load. Recentring each step on
+            # the sagging wrist can leave the bottle stalled at table height.
+            if self.commanded_lip is None:
+                self.commanded_lip = lip.copy()
+            profile = np.asarray(self.bottle["profile"])
+            drop = max((self.bottle["lip_height_m"]-profile[:,0])*math.cos(rad)
+                       + (profile[:,1]+.0024)*abs(math.sin(rad)))
+            desired_z = self.grasp_servo.table_z + rim_height + max(.022, drop+.016)
+            previous = np.clip(self.commanded_lip, lip-.012, lip+.012)
+            direction = self.target_xy-previous[:2]
+            step = min(1., lateral_mm*.001/max(np.linalg.norm(direction), 1e-8))
+            xy = previous[:2]+step*direction
+            z = previous[2]+np.clip(desired_z-previous[2], -.003, .003)
+            self.commanded_lip = np.r_[xy,z]
         target_tcp = np.r_[xy, z]-offset*target_up
         try:
             if self.rim_confidence < .45:

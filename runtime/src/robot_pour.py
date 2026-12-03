@@ -91,6 +91,11 @@ def build_path(stage, spec, include_planner=False):
     if home_clearance:
         tcp,rotation=nominal.fk(np.radians(home))
         home=nominal.solve_pose(tcp+[0.,0.,home_clearance],rotation)
+    if spec.get('policy_family') == 'curved_transport':
+        # The autonomous observer plans from the measured hand and camera images.
+        # Only the shared home posture is needed to initialize its drives.
+        home_path = np.asarray([home])
+        return (home_path, home_path, home_path, planner) if include_planner else (home_path, home_path, home_path)
     grasp=planner.solve(0.,0.)
     approach=np.linspace(home,grasp,13)
     lift_path=np.array([planner.solve(0.,x) for x in np.linspace(0.,1.,9)])
@@ -460,6 +465,9 @@ class RobotPour(Pour):
         if self.spec.get('policy_family')=='shape_imitation':
             result['attribution']='Closed-loop learned joint targets, mode and stop from three RGB views and proprioception'
             result['scene']['observation_source']='RGB, joint positions/velocities, declared geometry and own history'
+        if self.spec.get('policy_family')=='curved_transport':
+            result['attribution']='Autonomous camera-guided grasp and learned post-lift transport and tilt rates'
+            result['scene']['observation_source']='RGB, measured joints, declared vessel geometry and own history'
         if self.spec.get('policy_family')=='widegrip_policy':
             result['attribution']='Autonomous learned Cartesian hand and finger control in the wide-base grasp comparison'
             result['scene']['observation_source']='Three RGB cameras, measured joints, camera calibration, declared vessel profiles and time'

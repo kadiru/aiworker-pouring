@@ -218,12 +218,14 @@ def batch_specs(plan_path):
     names = [s["name"] for s in manifest["cases"]]
     assert names and len(set(names)) == len(names)
     for spec in manifest["cases"]:
-        assert spec["policy_evaluation"] and spec["policy_family"] in ("visual_guard_hierarchy","shape_imitation","shape_transport","widegrip_policy","shape_demo","shape_feasibility")
+        assert spec["policy_evaluation"] and spec["policy_family"] in ("visual_guard_hierarchy","shape_imitation","shape_transport","curved_transport","widegrip_policy","shape_demo","shape_feasibility")
+        if spec.get("state_only_teacher"):
+            assert spec["study_split"] == "demo" and spec["policy_family"] == "shape_demo" and not spec["record_cameras"]
         if spec["policy_family"] == "shape_feasibility":
             assert spec["study_split"]=="mechanical_control" and "shape_policy" not in spec
         if spec["policy_family"] == "shape_demo":
             assert spec["study_split"]=="demo"
-        if spec["policy_family"] in ("shape_imitation", "shape_transport", "widegrip_policy"):
+        if spec["policy_family"] in ("shape_imitation", "shape_transport", "curved_transport", "widegrip_policy"):
             assert spec["shape_policy"] in manifest["files"] and spec.get("bottle_size_autonomy")
         assert not any(spec.get(k) for k in ("calibration_only", "calibration_motion", "calibration_fill",
                                             "expert_recovery", "replay_episode", "impact_state_seed"))

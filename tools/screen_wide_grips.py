@@ -43,6 +43,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("output")
     parser.add_argument("--hourglass", action="store_true", help="screen the nominal waist-grip fixture")
+    parser.add_argument("--curriculum", action="store_true", help="screen the 30 curved profiles")
     args = parser.parse_args()
     stage, planner, arm = geometry()
     angles = list(range(0,46,5))
@@ -53,6 +54,9 @@ def main():
               ("decanter",1.035),("decanter",1.015),("pear",1.))
     if args.hourglass:
         shapes = (("hourglass", 1.),)
+    if args.curriculum:
+        from pour_bottle_geometry import CURVED_PROFILES
+        shapes = [(name, 1.) for name in CURVED_PROFILES]
     for shape,hscale in shapes:
         profile=resized_profile(hscale,1.,shape)
         contour=[(0.,profile[0][1]),*profile]

@@ -46,6 +46,19 @@ class WideGripTests(unittest.TestCase):
         changed = dict(geometry, lip_height_m=nextafter(geometry["lip_height_m"], inf))
         self.assertNotEqual(declared_geometry(dict(fixture, declared_bottle_geometry=changed)), changed)
 
+    def test_curved_curriculum_has_thirty_distinct_open_bottles(self):
+        from pour_bottle_geometry import CURVED_PROFILES, CURVED_SIZES, WALL
+        self.assertEqual(len(set(CURVED_PROFILES.values())), 30)
+        for index, (grip, lower, upper, *_) in enumerate(CURVED_SIZES, 1):
+            for family in ("bottom", "top", "double"):
+                profile = CURVED_PROFILES[f"{family}_curve_{index:02d}"]
+                self.assertTrue(all(z2 > z1 for (z1,_), (z2,_) in zip(profile, profile[1:])))
+                widths = [2000*(r+WALL) for _,r in profile]
+                self.assertAlmostEqual(widths[5], grip)
+                self.assertAlmostEqual(max(widths[:5]), grip if family=="top" else lower)
+                self.assertAlmostEqual(max(widths[7:-2]), grip if family=="bottom" else upper)
+                self.assertEqual(profile[-1][1], .009)
+
     def test_new_profiles_keep_the_opening_and_declared_diameters(self):
         for name,outer in (("decanter",.148),("pear",.154)):
             g=declared_geometry(dict(bottle_shape=name,bottle=True))

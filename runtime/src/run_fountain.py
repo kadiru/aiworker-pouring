@@ -368,7 +368,7 @@ def setup(spec):
         if spec.get('policy_family')=='widegrip_policy':
             from pour_wide_grip import WideGripActor
             actor=WideGripActor(spec['shape_policy'], spec['declared_cup_geometry'], spec['declared_bottle_geometry'])
-        elif spec.get('policy_family')=='shape_transport':
+        elif spec.get('policy_family') in ('shape_transport','curved_transport'):
             from pour_transport import TransportActor
             actor=TransportActor(spec['shape_policy'], spec['declared_cup_geometry'], spec['declared_bottle_geometry'])
         elif spec.get('policy_family')=='shape_imitation':
@@ -975,7 +975,12 @@ try:
                     elif trial.get('actor'):
                         if substep==0:
                             bot=trial['bottle']
-                            bot.command=trial['actor'].act(trial['recording'].last,bot,trial['t'])
+                            if spec.get('state_only_teacher'):
+                                assert BATCH and spec['policy_family']=='shape_demo' and spec['study_split']=='demo'
+                                observation = {'joint_pos': np.radians([float(state.Get()) for state in bot.states])}
+                            else:
+                                observation = trial['recording'].last
+                            bot.command=trial['actor'].act(observation,bot,trial['t'])
                             for drive,target in zip(bot.drives,bot.command): drive.Set(float(target))
                     elif trial['replay'] is not None:
                         if substep == 0:
@@ -1043,8 +1048,9 @@ try:
                 trial['trajectory'].append((trial['t'],p.copy(),v.copy()))
             state.update(phase=phase,sim_time=round(trial['t'],2),metrics=row,
                          progress=min(1.,trial['t']/(spec['flow_seconds']+spec['settle_seconds'])))
-            preview.capture()
-            if preview.jpeg and trial['frame']%2==0:
+            if not spec.get('state_only_teacher'):
+                preview.capture()
+            if not spec.get('state_only_teacher') and preview.jpeg and trial['frame']%2==0:
                 (trial['folder']/'frames'/f'{trial["frame"]:04}.jpg').write_bytes(preview.jpeg)
             if trial['bottle'] is not None:
                 state['progress']=min(1.,trial['t']/spec['max_seconds'])

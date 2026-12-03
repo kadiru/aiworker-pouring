@@ -1,0 +1,35 @@
+# Training transport on 30 curved bottles
+
+The task starts with the bottle on the table. AIWorker must lift it, bring its mouth inside the cup rim and keep it there through at least 2 mL of transfer. This experiment ends with braking the tilt and bringing the bottle upright. Filling the cup to its final target and placing the bottle back on the table are later stages.
+
+![Thirty CAD profiles with selected grasp heights](figures/curved-bottles.webp)
+
+Ten dimension sets vary the waist, lobe diameters, peak heights and bottle height. Each set produces three rotationally symmetric bottles with a curved lower body, a curved upper body, or both. The 30 designs span 152–170 mm in height. All have an 18 mm inner opening and 2.4 mm walls. The original nominal hourglass is a separate, 31st shape.
+
+## Inputs and training
+
+- **Geometry and grasp.** The existing grasp selector receives the known CAD profile. The upright mesh check tests eight heights per bottle against the simulated FFW-BG2’s palm, fingers and table. Every first-choice grasp passed. The selector chose 78 mm on all bottom- and double-curved bottles and 48 mm on all top-curved bottles. The grasp weights stay frozen. [Profile and grasp catalog](../evidence/bottle-size-A/curves-catalog.json)
+- **Demonstrations.** The privileged teacher gets fixture positions, joints, contacts and particle inventories. Each of the 30 training shapes has its own native Isaac Sim trial. Training runs retain 20 Hz state and event records. The autonomous evaluation records three camera views and uses RGB landmarks, joint measurements and the declared vessel profile.
+- **Policy.** A two-head network learns lateral travel and tilt increments by supervised learning. Training uses contact-supported states from demonstrations plus 512 sampled corrective states per profile. Labels reflect measured motion rates and flow onset where available. They teach alignment before tilt and slower motion near flow onset. The gripper remains commanded closed during transport. The arm position target advances under load to compensate for wrist sag. An existing visual gain estimator initiates upright braking.
+- **Evaluation.** Before fitting, register six fresh placements on training shapes (two per family) and one placement of the original hourglass. The hourglass contributes no training rows. Score stable grasp, arrival over the rim, initial delivery and spills from simulator measurements withheld from the actor. The strict metric requires a visually and physically confirmed grasp, five consecutive 20 Hz samples above the opening before first gain, containment through the first 2 mL, at least 80% bilateral contact in that window, at least 2 mL retained and zero spill over the trial. The physical samples and camera decisions support separate diagnoses of missed grasps, missed transfer and premature visual stops.
+
+## Reproduction
+
+The native study root is `/home/kadir/aiworker-pouring-4070/learning/A-scale-dynamic-20261109-v1`. Use the existing Isaac Sim 5.1 image, FFW-BG2 USD, native asset and calibration manifests, previous routed transport checkpoint, and frozen wide-grip chained checkpoint. Stage the training and student snapshots as `shape-flow-v1/curves-src` and `shape-flow-v1/curves-student-src`. Use a new output directory for a new experiment. Each native manifest hashes its source files and dependencies.
+
+```sh
+# In the CPU USD environment, with the curriculum geometry on its import path:
+python screen_wide_grips.py screen.json --curriculum
+# Place the result and the nominal hourglass-screen.json in shape-flow-v1/curves-v1.
+python3 run_curves_4090.py --gpu 4090 --helper curved_study.py --label curves-catalog --seconds 300 --minimum-free-gib 4 -- catalog
+python3 curved_study.py register
+# In the CPU USD environment:
+python curved_study.py preflight
+python3 curved_study.py seal train
+python3 curved_study.py run train 0 30
+python3 run_curves_4090.py --gpu 4090 --helper fit_curved_transport.py --label curves-fit --seconds 2400 --minimum-free-gib 4
+python3 curved_study.py seal test
+python3 curved_study.py run test 0 7
+```
+
+The launcher is a study copy of `tools/run_isolated_perception_job.py`. It pins the RTX 4090 and yields to foreign compute. The initial setup of the second demonstration rejected an inherited template height scale before any control action. The registered shapes use their nominal dimensions. The corrected preflight verified the geometry for all 37 starts.
