@@ -26,6 +26,21 @@ def markers(rows, quantum):
     return stable,first_two,early_loss
 
 
+def time_back_on_table(rows, stable, two):
+    """First sustained upright rest after the stable lift and before delivery."""
+    if stable is None:
+        return None
+    consecutive = 0
+    for index in range(stable + 1, len(rows) if two is None else two):
+        row = rows[index]
+        resting = (not row["both_fingers"] and abs(row["bottle_base_height_m"]) <= .005
+                   and abs(row["bottle_tilt_deg"]) < 12.)
+        consecutive = consecutive + 1 if resting else 0
+        if consecutive == 4:
+            return rows[index - 3]["t"] - rows[stable]["t"]
+    return None
+
+
 def grasp_height(row,hand):
     x,y,z,w=row["bottle_quat_xyzw"]
     up=(2*(x*z+w*y),2*(y*z-w*x),1-2*(x*x+y*y))
@@ -75,6 +90,7 @@ def audit():
                      execution_order=next(j for j,s in enumerate(manifest["cases"]) if s["name"]==spec["name"])+1,
                      termination=metric["gates"],physical_grasp_verified=metric["grasp_verified"])
             r.update(transport_measurements(rows, spec))
+            r["back_on_table_before_2ml_seconds_after_lift"] = time_back_on_table(rows, stable, two)
             r["net_cup_gain_ml"] = rows[-1]["cup_ml"] - rows[0]["cup_ml"]
             r["peak_net_cup_gain_ml"] = max(row["cup_ml"] for row in rows) - rows[0]["cup_ml"]
             r["full_task_zero_spill"]=bool(r["strict"] and r["stable_lift"])

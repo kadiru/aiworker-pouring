@@ -5,7 +5,7 @@ import unittest
 
 ROOT=Path(__file__).resolve().parents[1]
 sys.path[:0]=[str(ROOT/"tools"),str(ROOT/"runtime/src")]
-from score_wide_grip import markers,grasp_height
+from score_wide_grip import markers, grasp_height, time_back_on_table
 from pour_bottle_geometry import declared_geometry
 
 
@@ -20,6 +20,14 @@ class WideGripTests(unittest.TestCase):
         self.assertEqual(markers(rows,.006),(9,8,0))
         rows[7]["spilled_ml"]=.006
         self.assertEqual(markers(rows,.006),(9,8,1))
+
+    def test_back_on_table_requires_four_resting_samples_before_delivery(self):
+        rows = [dict(t=i*.05, both_fingers=False, bottle_base_height_m=0., bottle_tilt_deg=0.)
+                for i in range(10)]
+        rows[3]["both_fingers"] = True
+        self.assertIsNone(time_back_on_table(rows, 0, 7))
+        self.assertAlmostEqual(time_back_on_table(rows, 0, None), .20)
+        self.assertIsNone(time_back_on_table(rows, None, None))
 
     def test_height_is_measured_in_the_bottle_frame(self):
         root=.5**.5

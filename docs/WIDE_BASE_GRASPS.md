@@ -2,6 +2,26 @@
 
 The simulated AIWorker must pick up a free bottle, keep its mouth over the cup as liquid begins to arrive, stop at near-full or empty, and place the bottle upright to one side. The new decanter has a 148 mm maximum outer diameter and the pear bottle measures 154 mm. Both have a 141 mm nominal height and an 18 mm inner mouth. The straight bottle is the control.
 
+## Paired autonomous results
+
+All 24 fresh starts ran in Isaac Sim on the RTX 4090, with four matched layouts per geometry. The learned grip selector used each bottle's declared profile. Both controllers received its proposal. Chained executed it with a vision-guided grasp skill. Unified controlled the hand directly from the first frame.
+
+![Native camera views and measured grip heights for the straight control, wide decanter and held-out pear](figures/wide-base-grips.webp)
+
+| Measured outcome | Chained | Unified |
+|---|---:|---:|
+| Stable lift | 12/12 | 0/12 |
+| Held bottle mouth over cup opening | 0/12 | 0/12 |
+| First 2 mL delivered spill-free | 0/12 | 0/12 |
+| Complete zero-spill pour and side return | 0/12 | 0/12 |
+| Lost particles across all starts | 113 | 0 |
+
+Chained lifted 4/4 straight bottles at a median measured height of 48.0 mm, 4/4 wide decanters at 97.6 mm, and 4/4 held-out pears at 106.1 mm. In every chained trial the bottle returned upright to the table without bilateral support before any transfer, a median 0.88 s after stable lift. Net cup gain peaked at 0 mL in all 24 trials. Two chained straight-control starts lost 57 and 56 particles. Unified issued a stop before a verified grasp on eight starts. The full-task score was also 0/12 each under the two-particle allowance.
+
+The fit took 3 min 40 s. The twelve paired evaluation jobs totaled 2 h 6 min of elapsed machine time, excluding pilot, preflight, and queue time. The audit verified 24 distinct closed HDF5 files, matched fixtures and the two frozen checkpoints. [Per-trial measurements, recording hashes and GPU receipts](../evidence/bottle-size-A/widegrip-paired-results.json)
+
+**Next experiment.** Freeze the successful chained grasp. Collect corrections at the moment control switches to transport. Keep the fingers closed while translating the held mouth to the rim, and score sustained lift and the first 2 mL before attempting a full pour. For unified training, add corrective demonstrations from its own missed approaches. Keep the pear family held out for a new evaluation.
+
 ## Geometry and data
 
 The initial candidate bodies still fit the open simulated hand at the previous 48 mm grasp height. We enlarged the base and checked the articulated collision meshes of the FFW-BG2 against the bottle a section at a time. In the revised nominal decanter and pear the open fingers and palm intersect at 48 mm. Five candidate heights from 94 through 118 mm clear the open hand and give opposed fingertip contact during sampled closure. [Mesh screen](../evidence/bottle-size-A/widegrip-mesh.json). This is one upright geometric screen. The subsequent wet tests measure stability during lift and tilt.
