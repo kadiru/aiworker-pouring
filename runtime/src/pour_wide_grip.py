@@ -16,8 +16,7 @@ from pour_transport import calibration
 
 HEIGHTS = np.array([48,78,88,94,100,106,112,118]) / 1000.
 IMAGE_LAG = 3
-HORIZON = 6
-ACTION_SCALE = np.array([.035,.035,.035,.20,.20,.20,1.],dtype=np.float32)
+ACTION_SCALE = np.array([.012,.012,.012,.075,.075,.075,1.],dtype=np.float32)
 
 
 def candidate_features(bottle):
@@ -128,8 +127,8 @@ class WideGripActor:
         prediction,router,stop,_=self.net(one(rgb),one(self.past[0]),x)
         delta=prediction[0].cpu().numpy()*ACTION_SCALE
         tcp,rot=self.fk.fk(q[:7])
-        xyz=tcp+np.clip(delta[:3]/HORIZON,-.006,.006)
-        orientation=Rotation.from_rotvec(np.clip(delta[3:6]/HORIZON,-.045,.045)).as_matrix()@rot
+        xyz=tcp+np.clip(delta[:3],-.020,.020)
+        orientation=Rotation.from_rotvec(np.clip(delta[3:6],-.10,.10)).as_matrix()@rot
         try:
             self.fk.q=np.clip(q[:7],self.arm_limits[0]+1e-6,self.arm_limits[1]-1e-6)
             arm=np.radians(self.fk.solve_pose(xyz,orientation))
@@ -150,7 +149,7 @@ class WideGripActor:
         self.done=self.done_votes>=8
         robot.phase=mode
         self.diagnostics.append(dict(t=t,mode=mode,stop_latched=self.latched,selected_grasp_m=self.height,
-                                     action_horizon_steps=HORIZON,hand_world_xyz=tcp.tolist(),visual_lift_confirmed=self.grasper.confirmed))
+                                     action_horizon_steps=1,hand_world_xyz=tcp.tolist(),visual_lift_confirmed=self.grasper.confirmed))
         return np.degrees(cmd)
 
     def complete(self):

@@ -4,7 +4,7 @@ import statistics
 
 from score_shape_policies import score as full_score
 from shape_dagger_study import ROOT, HOST, STUDY, SANDBOX, read, sha, write
-from summarize_dagger_study import run_receipt
+from summarize_dagger_study import run_receipt, transport_measurements
 
 DEST=STUDY/"widegrip-v1"
 
@@ -68,6 +68,9 @@ def audit():
                      recorded_sha256=digest,manifest_sha256=sha(STUDY/(label+".json")),pair=i,
                      execution_order=next(j for j,s in enumerate(manifest["cases"]) if s["name"]==spec["name"])+1,
                      termination=metric["gates"],physical_grasp_verified=metric["grasp_verified"])
+            r.update(transport_measurements(rows, spec))
+            r["net_cup_gain_ml"] = rows[-1]["cup_ml"] - rows[0]["cup_ml"]
+            r["peak_net_cup_gain_ml"] = max(row["cup_ml"] for row in rows) - rows[0]["cup_ml"]
             r["full_task_zero_spill"]=bool(r["strict"] and r["stable_lift"])
             tests.append(r)
     counts={}
@@ -77,6 +80,7 @@ def audit():
         counts[arch]=dict(trials=12,stable=sum(r["stable_lift"] for r in group),
              first_2ml_zero_spill=sum(r["spill_free_first_2ml"] for r in group),
              full_task_zero_spill=sum(r["full_task_zero_spill"] for r in group),
+             held_lip_over_rim=sum(r["held_lip_over_rim"] for r in group),
              lost_particles=sum(r["lost_particles"] for r in group),
              by_shape={shape:{k:sum(r[k] for r in group if r["shape"]==shape) for k in
                        ("stable_lift","spill_free_first_2ml","full_task_zero_spill")} for shape in ("straight","decanter","pear")})

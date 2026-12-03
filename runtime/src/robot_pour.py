@@ -460,6 +460,9 @@ class RobotPour(Pour):
         if self.spec.get('policy_family')=='shape_imitation':
             result['attribution']='Closed-loop learned joint targets, mode and stop from three RGB views and proprioception'
             result['scene']['observation_source']='RGB, joint positions/velocities, declared geometry and own history'
+        if self.spec.get('policy_family')=='widegrip_policy':
+            result['attribution']='Autonomous learned Cartesian hand and finger control in the wide-base grasp comparison'
+            result['scene']['observation_source']='Three RGB cameras, measured joints, camera calibration, declared vessel profiles and time'
         result['eligible']=not result['gates']
         result['task_success_zero_spill'] = bool(result['eligible'] and result['zero_spill'] and
             (result['expected_stop']!='cup_near_full' or rows[-1]['cup_inventory_fraction']>=.90))

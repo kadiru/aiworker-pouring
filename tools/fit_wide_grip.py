@@ -19,8 +19,8 @@ from pour_dagger_grasp import NeckMap,task_image
 from pour_guard_vision import project
 from pour_shape_policy import Policy,stage_label,STOPS,VIEWS
 from pour_transport import calibration
-from pour_wide_grip import (HEIGHTS,HORIZON,IMAGE_LAG,ACTION_SCALE,GraspRanker,candidate_features,
-                            wrist_pose,landmarks,observation)
+from pour_wide_grip import (HEIGHTS,IMAGE_LAG,ACTION_SCALE,GraspRanker,candidate_features,
+                            landmarks,observation)
 
 SEED=627141
 STRIDE=IMAGE_LAG
@@ -140,7 +140,7 @@ def fit_landmarks(train,parent):
 
 
 @torch.no_grad()
-def episode(folder,rank,neck,rim,table_z):
+def episode(folder,rank,neck,rim,table_z,planner):
     s=read(folder/"parameters.json");bottle=s["declared_bottle_geometry"];cup=s["declared_cup_geometry"]
     bottle=dict(bottle,grasp_height_m=rank.select(bottle))
     samples=read(folder/"samples.json");dec=read(folder/"policy-decisions.json")
@@ -151,7 +151,6 @@ def episode(folder,rank,neck,rim,table_z):
         times=d["action_time"][:];q=obs["joint_pos"][:];v=obs["joint_vel"][:]
         wrist=obs["wrist_world_T_camera"][:];task=obs["task_world_T_camera"][:];actions=d["actions"][:]
         assert np.allclose(times[1:],d["next_time"][:-1],atol=.001)
-        poses=[wrist_pose(m) for m in wrist]
         anchors=landmarks(obs["task_image"][0],task[0],s["task_camera_focal_m"],cup,bottle,table_z,neck,rim)
         images=[]; features=[]; targets=[]; stages=[]; reasons=[]; monitors=[]
         older=[]
@@ -167,17 +166,15 @@ def episode(folder,rank,neck,rim,table_z):
                 if misses>=6 or state["ever_table_ml"]>2*quantum+1e-8:
                     end=k
                     break
-        for i in range(0,end-HORIZON,STRIDE):
+        for i in range(0,end,STRIDE):
             mode=dec[i]["mode"]
             if mode=="Return planning failed":break
             stage=stage_label(mode)
             if not good["grasp"] or (good["gain_ml"]<2 and stage>=2):continue
-            j=i+HORIZON
-            if dec[j]["mode"]=="Return planning failed":break
             rgb,feat=observation({k:obs[k+"_image"][i] for k in VIEWS},wrist[i],task[i],s["task_camera_focal_m"],bottle,cup,
                                  q[i],v[i],times[i]-times[0],anchors)
-            a,ra=poses[i];b,rb=poses[j]
-            cmd=np.r_[b-a,Rotation.from_matrix(rb@ra.T).as_rotvec(),actions[j,7:].mean()]/ACTION_SCALE
+            a,ra=planner.fk(q[i,:7]);b,rb=planner.fk(actions[i,:7])
+            cmd=np.r_[b-a,Rotation.from_matrix(rb@ra.T).as_rotvec(),actions[i,7:].mean()]/ACTION_SCALE
             why=dec[i]["stop_latched"] or "continue"
             if why not in STOPS:break
             before,now=samples[max(0,i-5)],samples[max(0,i-1)]
@@ -190,10 +187,10 @@ def episode(folder,rank,neck,rim,table_z):
     return tuple(np.stack(x) for x in (images,features,targets,stages,reasons,monitors,older))
 
 
-def dataset(paths,rank,neck,rim,table_z):
+def dataset(paths,rank,neck,rim,table_z,planner):
     parts=[];offset=0;weights=[];records=[]
     for p in paths:
-        part=episode(p,rank,neck,rim,table_z)
+        part=episode(p,rank,neck,rim,table_z,planner)
         n=0 if part is None else len(part[0])
         records.append(dict(name=p.name,rows=n))
         if not n:continue
@@ -204,14 +201,16 @@ def dataset(paths,rank,neck,rim,table_z):
 
 
 def main():
+    from check_workspace_clearance import geometry
+    _,planner,_=geometry()
     torch.set_num_threads(4);torch.manual_seed(SEED)
     train,val,_=load_splits()
     parent=torch.load(STUDY/"transport-v1/flat.pt",map_location="cpu",weights_only=False)
     rank,outcomes=fit_grasp(train)
     (neck,rim),n_landmarks=fit_landmarks(train,parent)
     table_z=parent["dagger_grasp"]["table_z"]
-    data,weights,train_rows=dataset(train,rank,neck,rim,table_z)
-    valid,_,val_rows=dataset(val,rank,neck,rim,table_z)
+    data,weights,train_rows=dataset(train,rank,neck,rim,table_z,planner)
+    valid,_,val_rows=dataset(val,rank,neck,rim,table_z,planner)
     mean=data[1].float().mean(0);std=data[1].float().std(0).clamp_min(.025)
     for d in (data,valid):
         d[1]=((d[1].float()-mean)/std).clamp(-6.,6.)
@@ -235,7 +234,7 @@ def main():
                 shift=torch.randn((len(idx),3),device="cuda")*.002
                 numbers[:,23:26]+=shift/std[23:26]
                 numbers[:,-6:-3]-=10*shift/std[-6:-3];numbers[:,-3:]-=10*shift/std[-3:]
-                target[:,:3]-=shift/.035
+                target[:,:3]-=shift/float(ACTION_SCALE[0])
                 out,gate,stop,est=model(x[idx],x[older[idx]],numbers,stage[idx] if routed else None)
                 loss=F.smooth_l1_loss(out,target)+.35*F.cross_entropy(gate,stage[idx])+.3*F.cross_entropy(stop,why[idx])+.3*F.smooth_l1_loss(est,mon[idx])
                 opt.zero_grad();loss.backward();torch.nn.utils.clip_grad_norm_(model.parameters(),3.);opt.step()
@@ -245,7 +244,7 @@ def main():
                 chunks=[]
                 for idx in torch.arange(len(x),device="cuda").split(128):
                     out,gate,stop,est=model(x[idx],x[older[idx]],f[idx])
-                    chunks.append(torch.stack(((out-y[idx]).abs().mean(1),(out[:,:3]-y[idx,:3]).norm(dim=1)*35,
+                    chunks.append(torch.stack(((out-y[idx]).abs().mean(1),(out[:,:3]-y[idx,:3]).norm(dim=1)*(1000*float(ACTION_SCALE[0])),
                                 (gate.argmax(1)==stage[idx]).float(),(stop.argmax(1)==why[idx]).float()),1))
                 err,mm,stage_acc,stop_acc=torch.cat(chunks).mean(0).tolist()
                 score=err+.25*(2-stage_acc-stop_acc)
