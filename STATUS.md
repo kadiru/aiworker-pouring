@@ -4,6 +4,8 @@ Updated December 3, 2026 (America/Los_Angeles).
 
 For the illustrated pouring cycle, control architecture, study comparisons and a runnable offline example, start with the [project guide](README.md).
 
+**Camera review of the two autonomous transfers.** At the first camera observations after 6 mL landed, the bottle overlapped the rim in both cup-detail crops. The smoothed visual gain estimates were 1.71 and 1.93 mL. The wrist view still showed the stream. [Synchronized views and reconstruction details](docs/CURVED_BOTTLES.md#what-the-cameras-saw-during-transfer)
+
 **Autonomous curved-bottle evaluation, December 3 (Pacific).** In seven fresh Isaac Sim trials on the 4090, AIWorker lifted five bottles, visually confirmed three lifts and transferred at least 2 mL on two. Double 06 delivered the first 2 mL spill-free, then lost 32.41 mL before the trial ended. The held-out hourglass retained 17.51 mL with 0.75 mL lost. Zero of seven passed the complete trial with up to two particles spilled. Train curved-bottle visual lift verification and earlier cup-gain detection, then evaluate on new placements. [Trial evidence and frame](docs/CURVED_BOTTLES.md#autonomous-results-in-isaac-sim)
 
 **Native training across all 30 curved bottles, December 3.** The Isaac Sim teacher lifted and delivered at least 2 mL on every shape in 35 trials. A side entry let the FFW-BG2 grasp below wide shoulders. A two-head transport and tilt policy trained on the RTX 4090 using 7,557 measured held states and 15,360 corrections. Seven independent camera-guided starts were reserved for scoring the learned checkpoint. [Training and evidence](docs/CURVED_BOTTLES.md)

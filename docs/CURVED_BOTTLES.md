@@ -44,6 +44,17 @@ The frozen controller ran seven fresh starts on the 4090 in 25.2 elapsed machine
 
 The task camera recorded Double 06 at the first 2 mL. The learned transport maintained bilateral contact and mouth alignment through this point. The visual stop never confirmed liquid gain on this trial. The next experiments should collect labeled RGB views of curved shoulders during grasp and tilt, then train and evaluate the lift verifier and early liquid-gain signal on fresh layouts.
 
+### What the cameras saw during transfer
+
+These are the first policy observations after simulated cup gain crossed 6 mL in each autonomous trial that transferred liquid. All three RGB timestamps agree within 0.1 ms of the observation time. The fixed task and cup-detail cameras share a viewpoint. On both pours the bottle overlaps the cup rim in the detail crop used to estimate gain. The wrist camera shows part of the stream from another angle. The gain estimator compares the current 48 × 48 cup-detail crop to the pre-lift crop.
+
+| Bottle | Trial and observation index (zero-based) | Cup gain | Smoothed visual estimate |
+|---|---|---:|---:|
+| [Double-curved 06](figures/double-06-pour-views.webp) | `curves-test-02`, 237 | 6.28 mL | 1.71 mL |
+| [Held-out hourglass](figures/hourglass-pour-views.webp) | `curves-test-06`, 273 | 6.26 mL | 1.93 mL |
+
+The camera frames come from `data/demo_0/obs` in each trial's `episode.hdf5`. The cup gain comes from the preceding transition's `ground_truth/cup_ml` relative to initial inventory. The estimate comes from the aligned entry in `policy-decisions.json`. Reconstruct the two inputs using `pour_transport.level_image`, the logged rim position, the camera calibration and the checkpoint's table height. This comparison shows partial occlusion and underestimation in the same frames. Measuring the effect of occlusion would require a matched unobstructed view.
+
 ## Approaching a waist below a wide shoulder
 
 In the first demonstrations on a top-curved bottle and a double-curved bottle, vertical descent displaced the bottle by approximately 37 mm and 31 mm. Both stayed on the table despite contact with both fingers. With a side entry, the open hand descends beside the shoulder and then slides horizontally into the waist. On all 20 training placements with an upper lobe, 59 sampled arm poses cleared the upright bottle, cup and table. Both corrected training trials lifted. The top-curved teacher trial reached 36.79 mL peak cup gain with zero particles spilled. The double-curved trial reached 22.93 mL with 23 particles spilled. For the remaining training placements in a family, the driver adopts side entry after that family's pilot verifies a lift. The registered poses, seeds, fills and autonomous layouts stay fixed. The collector records the executed manifest hash from the native container and keeps the original registration. [Full-hand path checks](../evidence/bottle-size-A/curves-side-entry.json)
