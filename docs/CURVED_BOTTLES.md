@@ -26,6 +26,24 @@ The RTX 4090 ran 30 primary teacher episodes and five corrective episodes in Isa
 
 Geometric pretraining ran 25 epochs on 17,280 examples. Fine-tuning ran 65 epochs on 7,557 measured held states and 15,360 sampled corrections. On 4,800 separate sampled corrections, the selected epoch 63 had 0.024 mm lateral-step error and 0.025° tilt-step error (mean absolute errors). Collecting the 35 demonstrations took 2.13 elapsed machine hours. The two isolated fitting jobs took 10.6 and 21.0 seconds, including startup. The fine-tuned checkpoint is `shape-flow-v1/curves-v1/transport.pt` on Ubuntu, SHA-256 `726c35f278d65337c80de5f4b60d06fac55450ff27f944f9121f43f6ec7c8305`. [Pretraining](../evidence/bottle-size-A/curves-geometry-fit.json) · [Fine-tuning](../evidence/bottle-size-A/curves-fit.json)
 
+## Autonomous results in Isaac Sim
+
+The frozen controller ran seven fresh starts on the 4090 in 25.2 elapsed machine minutes. Six used separate placements on training shapes, two per family. The seventh used the original hourglass, whose profile contributed no training states. Five physical lifts occurred, three received visual confirmation and two retained at least 2 mL. Neither transfer finished within the two-particle spill allowance. The five trials without delivery had zero spill. [Scored trials](../evidence/bottle-size-A/curves-tests.json) · [First-drop and stop audit](../evidence/bottle-size-A/curves-autonomy-audit.json)
+
+| Bottle | Net cup gain | Total spill | What happened |
+|---|---:|---:|---|
+| Bottom 02 | 0 mL | 0 | Lifted, camera verification timed out |
+| Top 04 | 0 mL | 0 | Timed out approaching the bottle |
+| Double 06 | 26.82 mL | 32.41 mL | Held the mouth over the rim, first 2 mL landed spill-free at 11.455 s. First spill at 12.105 s. Braked on timeout |
+| Bottom 09 | 0 mL | 0 | Confirmed lift, reached over the rim and timed out tilting without transfer |
+| Top 07 | 0 mL | 0 | Timed out locating the bottle |
+| Double 03 | 0 mL | 0 | Lifted, camera verification timed out |
+| Held-out hourglass | 17.51 mL | 0.75 mL | Both fingers held through the first 2 mL, with 21 particles already lost. Visual braking triggered at 16.84 mL gain. Total loss was 129 particles |
+
+![Task camera view of Double 06 over the cup at the first 2 mL](figures/double-06-first-transfer.webp)
+
+The task camera recorded Double 06 at the first 2 mL. The learned transport maintained bilateral contact and mouth alignment through this point. The visual stop never confirmed liquid gain on this trial. The next experiments should collect labeled RGB views of curved shoulders during grasp and tilt, then train and evaluate the lift verifier and early liquid-gain signal on fresh layouts.
+
 ## Approaching a waist below a wide shoulder
 
 In the first demonstrations on a top-curved bottle and a double-curved bottle, vertical descent displaced the bottle by approximately 37 mm and 31 mm. Both stayed on the table despite contact with both fingers. With a side entry, the open hand descends beside the shoulder and then slides horizontally into the waist. On all 20 training placements with an upper lobe, 59 sampled arm poses cleared the upright bottle, cup and table. Both corrected training trials lifted. The top-curved teacher trial reached 36.79 mL peak cup gain with zero particles spilled. The double-curved trial reached 22.93 mL with 23 particles spilled. For the remaining training placements in a family, the driver adopts side entry after that family's pilot verifies a lift. The registered poses, seeds, fills and autonomous layouts stay fixed. The collector records the executed manifest hash from the native container and keeps the original registration. [Full-hand path checks](../evidence/bottle-size-A/curves-side-entry.json)
@@ -51,6 +69,7 @@ python3 curved_study.py run train 0 30
 python3 run_curves_4090.py --gpu 4090 --helper fit_curved_transport.py --label curves-fit --seconds 2400 --minimum-free-gib 4
 python3 curved_study.py seal test
 python3 curved_study.py run test 0 7
+python3 audit_curved_trials.py
 ```
 
 Stage `tools/run_isolated_perception_job.py` as `curves_gpu_guard.py` alongside `tools/run_curves_4090.py` and `tools/curved_recovery.py`. Before fitting, the driver collects a side-entry demonstration for each failed training lift with a clear checked path. If a side entry also fails, one training retry uses a successful same-family teacher placement. All 30 shapes passed the open-hand path screen on those reference placements. [Training retry placements](../evidence/bottle-size-A/curves-reference-layouts.json)
