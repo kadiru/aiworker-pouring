@@ -82,6 +82,13 @@ class GraspServo:
                 if np.max(np.linalg.norm(initial-initial.mean(0),axis=1))<2.:
                     self.uv=np.median(initial,axis=0)
                     self.base=plane_point(self.uv,self.table_z+self.lip,self.cal)-[0.,0.,self.lip]
+                    if robot.spec.get("outline_lift_transport"):
+                        from pour_outline_lift import edge_cost, initial_pose
+                        self.profile=actor.bottle["profile"]
+                        base,self.initial_outline=initial_pose(edge_cost(obs["task_encoded"]),
+                                                               self.cal,self.profile,self.base)
+                        if self.initial_outline>=.58:
+                            self.base=base
                     current=actor.fk.fk(q[:7])[0]
                     self.correction=self.base+[0.,0.,self.grasp_height]-current
                     actor.fk.q=np.array([-.25,-.45,-.15,-1.4,0.,.25,0.])
@@ -97,6 +104,8 @@ class GraspServo:
         elif self.stage=="close":
             arm=self.grasp;grip=np.pi/4*ease((t-self.mark)/.45)
             if t-self.mark>=.7:
+                if robot.spec.get("outline_lift_transport"):
+                    self.closed_tcp=actor.fk.fk(q[:7])[0]
                 self.stage="lift";self.mark=t
         elif self.stage in ("lift","verify"):
             lift_fraction=ease((t-self.mark)/1.1)
@@ -107,8 +116,15 @@ class GraspServo:
                 expected=project(tcp+[0.,0.,self.lip-self.grasp_height],self.cal)
                 displacement=expected-self.uv
                 follows=np.linalg.norm(uv-expected)<=9. and np.dot(uv-self.uv,displacement)>.65*np.dot(displacement,displacement)
-                valid=(np.linalg.norm(displacement)>8 and confidence>=.55 and follows and held_gripper(q,.025)
-                    and tcp[2]-self.base[2]-self.grasp_height>.035)
+                observed=np.linalg.norm(displacement)>8 and confidence>=.55 and follows
+                if robot.spec.get("outline_lift_transport") and self.initial_outline>=.58:
+                    from pour_outline_lift import edge_cost, lift_evidence
+                    travel=tcp-self.closed_tcp
+                    _,raised,stationary=lift_evidence(edge_cost(obs["task_encoded"]), self.cal,
+                                                      self.profile,self.base,travel)
+                    self.outline_scores=[raised,stationary]
+                    observed |= travel[2]>.035 and raised>=.53 and raised-stationary>=.08
+                valid=observed and held_gripper(q,.025) and tcp[2]-self.base[2]-self.grasp_height>.035
                 self.votes=self.votes+1 if valid else 0
                 if self.votes>=5:self.confirmed=True
         target=np.r_[arm,np.full(4,grip)]
@@ -118,4 +134,6 @@ class GraspServo:
         diag=dict(t=t,mode="grasp_"+self.stage,stop_latched=None,visual_lift_confirmed=self.confirmed,
             neck_uv=uv.tolist(),peak_confidence=confidence,lift_votes=self.votes,
             initial_correction_m=getattr(self,"correction",np.empty(0)).tolist())
+        if hasattr(self,"initial_outline"):
+            diag.update(initial_outline=self.initial_outline,lift_outline=getattr(self,"outline_scores",None))
         return np.degrees(target),diag

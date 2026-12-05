@@ -153,9 +153,15 @@ class TransportActor(LiveActor):
         up = orientation[:, 0]
         offset = self.bottle["lip_height_m"] - self.bottle["grasp_height_m"]
         lip = tcp + offset*up
-        delta = self.target_xy - lip[:2]
-        distance = float(np.linalg.norm(delta))
         tilt = math.degrees(math.atan2(up[1], up[2]))
+        target_xy = self.target_xy
+        repair = robot.spec.get("outline_lift_transport")
+        if repair:
+            # Retreat against the outgoing stream as the bottle tilts.
+            bias = np.clip((tilt-55.)/55.,0.,1.)
+            target_xy = self.target_xy + np.asarray(repair["pour_offset_xy_m"])*bias
+        delta = target_xy - lip[:2]
+        distance = float(np.linalg.norm(delta))
         current = level_image(observation["cup_detail_encoded"], self.center, self.detail_cal)
         levels = self.level(self.initial_level, torch.as_tensor(current.copy(), device="cuda")[None])[0]
         gain, prob = float(levels[0])*6., float(levels[1].sigmoid())
@@ -206,8 +212,10 @@ class TransportActor(LiveActor):
             drop = max((self.bottle["lip_height_m"]-profile[:,0])*math.cos(rad)
                        + (profile[:,1]+.0024)*abs(math.sin(rad)))
             desired_z = self.grasp_servo.table_z + rim_height + max(.022, drop+.016)
+            if repair:
+                desired_z -= bias*min(.012,max(0.,desired_z-self.grasp_servo.table_z-rim_height-.010))
             previous = np.clip(self.commanded_lip, lip-.012, lip+.012)
-            direction = self.target_xy-previous[:2]
+            direction = target_xy-previous[:2]
             step = min(1., lateral_mm*.001/max(np.linalg.norm(direction), 1e-8))
             xy = previous[:2]+step*direction
             z = previous[2]+np.clip(desired_z-previous[2], -.003, .003)

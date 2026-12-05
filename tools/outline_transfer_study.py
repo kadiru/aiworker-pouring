@@ -1,0 +1,98 @@
+"""Run all three matched repairs before admitting four new autonomous layouts."""
+import argparse
+import subprocess
+import sys
+import time
+from pathlib import Path
+
+from shape_dagger_study import HOST, ROOT, SANDBOX, STUDY, read, sha, write
+from summarize_dagger_study import run_receipt
+from transport_study import score
+
+FROZEN = "f26bb709ae82eb1b80cd931ec06ffe164835afe0b17352f516af919e8bb00dd9"
+TARGETS = ("06-0", "02-1", "06-1")
+FRESH = ("02-0", "06-1", "06-0", "02-1")
+
+
+def prepare(revision, offset):
+    src = f"outline-v{revision}-src"
+    dest = STUDY/f"outline-v{revision}"
+    dest.mkdir(exist_ok=True)
+    assert sha(STUDY/"viewpair-v1/paired.pt")==FROZEN
+    registration = []
+    for split, cases in (("target", TARGETS), ("fresh", FRESH)):
+        for index, parent in enumerate(cases):
+            manifest = read(STUDY/f"viewpair-fresh-{parent}.json")
+            case, = manifest["cases"]
+            label = f"outline-v{revision}-{split}-{parent}"
+            spec = dict(case,name=label,outline_lift_transport={"pour_offset_xy_m":list(offset)},
+                        record_particle_diagnostics=True)
+            if split=="fresh":
+                spec["seed"]=825201+index
+                dx,dy=((.007,.009),(-.011,-.006),(.009,-.010),(-.008,.012))[index]
+                spec["cup_world"]=[case["cup_world"][0]+dx,case["cup_world"][1]+dy,case["cup_world"][2]]
+                spec["source_xy"]=[case["source_xy"][0]+dy,case["source_xy"][1]-dx]
+            files={k:v for k,v in manifest["files"].items() if "/viewpair-live-src/" not in k}
+            assert files[spec["shape_policy"]]==FROZEN
+            files.update({str(SANDBOX/src/p.name):sha(p) for p in (STUDY/src).glob("*.py")})
+            path=STUDY/(label+".json")
+            contents=dict(run_authorized=True,files=files,cases=[spec])
+            if path.exists():
+                assert read(path)==contents
+            else:
+                write(path,contents)
+            registration.append(dict(split=split,label=label,parent=parent,manifest_sha256=sha(path)))
+    path=dest/"registration.json"
+    if path.exists():
+        assert read(path)==registration
+    else:
+        write(path,registration)
+    return dest,registration
+
+
+def run(item):
+    name=item["label"]
+    manifest=STUDY/(name+".json")
+    assert sha(manifest)==item["manifest_sha256"]
+    if not (ROOT/name/"completion.json").exists():
+        gpu="GPU-ab1950b0-01dd-0fab-407f-2d17936b27f4"
+        while gpu in subprocess.check_output(["nvidia-smi","--query-compute-apps=gpu_uuid","--format=csv,noheader"],text=True).splitlines():
+            time.sleep(20)
+        subprocess.run([sys.executable,str(ROOT/"outline_guard.py"),"--gpu","4090","--label",name,
+                        "--helper","shape_robot_batch.py","--bottle-physics","--shape-batch",manifest.name,
+                        "--minimum-free-gib","4","--seconds","2200"],check=True)
+    receipt=run_receipt(name)
+    case,=read(manifest)["cases"]
+    folder,=[p.parent for p in (HOST/"outputs/shape-flow-v1"/name).glob("*/*/metrics.json")]
+    spec=read(folder/"parameters.json")
+    assert all(spec[k]==v for k,v in case.items())
+    r=score(folder,case,"paired")
+    assert r["checkpoint_sha256"]==FROZEN
+    d=read(folder/"policy-decisions.json")
+    m=read(folder/"metrics.json")
+    r.update(seed=case["seed"],parent=item["parent"],manifest_sha256=sha(manifest),receipt=receipt,
+             physical_lift=m["grasp_verified"],last_mode=d[-1]["mode"])
+    r["pass"]=bool(r["accepted_with_two"] and r["finished"] and r["termination"]=="visual_cup_gain"
+                   and r["visual_call_actual_gain_ml"]>=2.)
+    print(name,r["pass"],r["final_gain_ml"],r["spill_particles"],r["termination"],flush=True)
+    return r
+
+
+def main():
+    args=argparse.ArgumentParser()
+    args.add_argument("revision",type=int)
+    args.add_argument("--offset",nargs=2,type=float,default=[0.,-.011])
+    a=args.parse_args()
+    dest,items=prepare(a.revision,a.offset)
+    for split in ("target","fresh"):
+        rows=[run(i) for i in items if i["split"]==split]
+        path=dest/(split+".json")
+        if not path.exists():
+            write(path,rows)
+        else:
+            assert read(path)==rows
+        if split=="target" and not all(r["pass"] for r in rows):
+            return
+
+
+if __name__=="__main__":main()

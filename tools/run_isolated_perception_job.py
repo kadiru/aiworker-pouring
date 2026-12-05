@@ -110,6 +110,10 @@ def main():
                 if a.shape_batch.startswith('viewpair-'):runtime='viewpair-src'
                 if a.shape_batch.startswith('viewpair-demo-'):runtime='viewpair-teach-src'
                 if a.shape_batch.startswith('viewpair-fresh-'):runtime='viewpair-live-src'
+                if a.shape_batch.startswith('outline-v'):
+                    revision=a.shape_batch.split('-')[1][1:]
+                    assert revision.isdigit()
+                    runtime='outline-v'+revision+'-src'
                 if a.shape_batch.startswith('feasibility-'):runtime='feasibility-src'
                 more = ['--group-add','1000','-v',str(STUDY/'shape-flow-v1'/runtime)+':/workspace/src:ro',
                         '-v',str(output)+':/workspace/outputs/shape-flow-v1/'+a.label+':rw',
