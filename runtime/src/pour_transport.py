@@ -82,6 +82,12 @@ class TransportActor(LiveActor):
         self.rim.load_state_dict(fitted["rim"])
         self.level = GainModel().cuda().eval()
         self.level.load_state_dict(fitted["level"])
+        self.paired_level = None
+        if "paired_level" in fitted:
+            from pour_paired_gain import PairedGain
+            self.paired_level = PairedGain().cuda().eval()
+            self.paired_level.load_state_dict(fitted["paired_level"])
+        self.paired_gain = 0.
         self.curved = "frozen_grasp_rank" in fitted
         self.shape_inputs = []
         if self.curved:
@@ -120,6 +126,11 @@ class TransportActor(LiveActor):
                                       robot.spec["cup_detail_focal_m"], self.cup, table)
         initial = level_image(self.first["cup_detail_encoded"], self.center, self.detail_cal)
         self.initial_level = torch.as_tensor(initial.copy(), device="cuda")[None]
+        if self.paired_level is not None:
+            self.opposite_cal = calibration(obs["opposite_detail_world_T_camera"], robot.spec["cup_detail_resolution"],
+                                            robot.spec["cup_detail_focal_m"], self.cup, table)
+            rear = level_image(self.first["opposite_detail_encoded"], self.center, self.opposite_cal)
+            self.initial_opposite = torch.as_tensor(rear.copy(), device="cuda")[None]
         self.target_xy = self.center.copy() if self.curved else self.center + [0., -.008]
         self.first = None
 
@@ -128,6 +139,8 @@ class TransportActor(LiveActor):
         if self.start is None:
             self.first = {k: observation[k].copy() for k in
                           ("task_encoded", "task_world_T_camera", "cup_detail_encoded")}
+            if self.paired_level is not None:
+                self.first["opposite_detail_encoded"] = observation["opposite_detail_encoded"].copy()
         if not self.grasp_servo.confirmed:
             return super().act(observation, robot, t)
         if self.center is None:
@@ -151,7 +164,17 @@ class TransportActor(LiveActor):
                                    self.bottle["outer_body_diameter_m"]/2)
         rates, gate = self.motion(torch.tensor([features+self.shape_inputs], dtype=torch.float32, device="cuda"))
         lateral_mm, angle_step = (rates[0].cpu().numpy()*[4., 2.]).tolist()
-        self.votes = self.votes+1 if self.smoothed_gain >= 3.5 and prob >= .65 and tilt >= 64. else 0
+        original_gain_probability = prob
+        stop_gain = self.smoothed_gain
+        if self.paired_level is not None:
+            from pour_paired_gain import view_features
+            rear = level_image(observation["opposite_detail_encoded"], self.center, self.opposite_cal)
+            front_features = view_features(self.level, self.initial_level, torch.as_tensor(current.copy(), device="cuda")[None])
+            rear_features = view_features(self.level, self.initial_opposite, torch.as_tensor(rear.copy(), device="cuda")[None])
+            paired = self.paired_level(front_features,rear_features)[0]
+            self.paired_gain = .7*self.paired_gain + .3*float(paired[0])*6.
+            stop_gain, prob = self.paired_gain, float(paired[1].sigmoid())
+        self.votes = self.votes+1 if stop_gain >= 3.5 and prob >= .65 and tilt >= 64. else 0
         if self.votes >= 4 and not self.braking:
             self.braking = True
             self.brake_reason = "visual_cup_gain"
@@ -212,7 +235,8 @@ class TransportActor(LiveActor):
             distance_m=distance, tilt_deg=tilt, commanded_tilt_deg=self.phase_angle,
             learned_lateral_mm=lateral_mm, learned_tilt_increment_deg=angle_step,
             route=int(gate.argmax(1)) if self.saved["routed"] else None,
-            gain_ml=self.smoothed_gain, gain_probability=prob, error=getattr(self,"failure",None)))
+            gain_ml=stop_gain, motion_gain_ml=self.smoothed_gain, gain_probability=prob,
+            motion_gain_probability=original_gain_probability, error=getattr(self,"failure",None)))
         return np.degrees(np.r_[command, np.full(4, np.pi/4)])
 
     def complete(self):
