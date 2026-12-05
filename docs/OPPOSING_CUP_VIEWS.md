@@ -19,7 +19,34 @@ The stills show the first policy observation after cup gain exceeded 6 mL. The 4
 
 For both views, the original gain network and its temporal filtering were replayed from the same lift through the actual brake command. Gain means additional liquid since episode start. Early error covers the first recorded gain through the first observation at or above 8 mL (23 and 38 frames respectively). Delay is measured from the simulator's first 2 mL cup gain. A visual brake requires four consecutive 20 Hz observations with smoothed gain ≥3.5 mL, positive-class probability ≥0.65 and tilt ≥64°. Scoring compares camera time to observation time within 0.1 ms and uses the preceding transition's measured inventory. The original replay reproduced logged estimates within 0.005 mL. [Per-trial measurements and GPU receipts](../evidence/bottle-size-A/opposing-view-comparison.json)
 
-On Double 06 the live controller timed out 9.60 seconds after 2 mL landed, with 25.77 mL already in the cup. The opposite-view call is a *shadow* signal calculated from that same trajectory. The physical replay finished with 26.37 mL gain and 32.30 mL spilled. On the hourglass the actual visual brake fired after 1.75 seconds, with 14.91 mL final gain and 0.87 mL spilled. Both images of each bottle show the rim more clearly from the opposite side. The original estimator had lower early volume error in both trials. Equal averaging of the two outputs still missed Double 06's visual brake.
+On Double 06 the live controller timed out 9.60 seconds after 2 mL landed, with 25.77 mL already in the cup. The opposite-view call is a *shadow* signal calculated from that same trajectory. The simulated pour finished with 26.37 mL gain and 32.30 mL spilled. On the hourglass the actual visual brake fired after 1.75 seconds, with 14.91 mL final gain and 0.87 mL spilled. Both images of each bottle show the rim more clearly from the opposite side. The original estimator had lower early volume error in both trials. Equal averaging of the two outputs still missed Double 06's visual brake.
+
+## Two-view training
+
+The opposite view recovered a missed brake without any premature signal on the two matched trials. That satisfied the registered condition for retraining. Four additional teacher pours recorded both bottles at two starting cup inventories, with the same two camera optics. Training used the two frozen trials and two teacher episodes (1,194 paired observations). The remaining two complete teacher episodes (638 observations) were used for model selection. All four fresh autonomous layouts were reserved before the frozen reruns.
+
+Only the gain and confirmation head was trained. Its inputs are frozen visual features and changes in red intensity over a 4 × 4 grid in each normalized cup crop, relative to the pre-lift view. Supervised targets are simulator-measured cup gain and gain ≥2.5 mL. An 80-epoch AdamW fit selected epoch 77, with early wet-frame errors of 0.19 and 0.60 mL on the two model-selection clips. These are unsmoothed regression errors. The native checkpoint comparison found that the new head added 9,050 parameters and preserved every parent tensor and field. The original gain estimate still feeds the motion policy. Only the brake sees the learned two-view output, using the same voting rule as before. [Fit and recording provenance](../evidence/bottle-size-A/opposing-view-fit.json)
+
+## Four fresh autonomous layouts
+
+The new detector ran live in four reserved Isaac Sim trials on December 4–5 (Pacific). Each start used a new seed and placement. The goal was to keep the held bottle mouth over the opening until 2 mL arrived and then brake. The four evaluations took 13 minutes 26 seconds of elapsed machine time.
+
+| Bottle and layout | Early fill error, original → two views | Live brake delay after 2 mL | Final cup gain | Spilled | Outcome |
+|---|---:|---:|---:|---:|---|
+| Double 06, normal | 2.21 → 0.82 mL | 0.50 s | 9.55 mL | 1 particle (0.006 mL) | Passed the two-particle rule |
+| Double 06, swapped | — | — | 0 mL | 0 | Lifted, awaiting visual grasp confirmation at timeout |
+| Hourglass, normal | 1.66 → 0.65 mL | 0.75 s | 7.89 mL | 91 particles (0.531 mL) | Held through transfer, exceeded spill limit |
+| Hourglass, swapped | — | — | 0 mL | 0 | Lifted, awaiting visual grasp confirmation at timeout |
+
+Both normal placements held the mouth over the rim with both fingers in contact through the first 2 mL. At the brake command the measured gains were 6.59 and 6.10 mL. Liquid continued to land as the bottle turned upright. On these same frames the original signal had yet to meet its four-vote brake threshold. Both error estimates use the interval from first liquid to the earlier of 8 mL or the actual brake. A later original-only stop on these fresh placements was unobserved. [All four recordings, hashes and scores](../evidence/bottle-size-A/opposing-view-fresh.json)
+
+Overall, 2/4 starts transferred liquid, 1/4 passed the inclusive two-particle limit and 0/4 transferred with zero spill. The two normal pours are in `media/opposing-cup-views-fresh.mp4`. The opposite camera was fixed in the scene for this study. A robot-mounted viewpoint still needs evaluation.
+
+![Double-curved 06 in the fresh normal placement](figures/viewpair-fresh-double-normal.webp)
+
+![Hourglass in the fresh normal placement](figures/viewpair-fresh-hourglass-normal.webp)
+
+Next, replay the two swapped lift verifications and measure the hourglass stream's landing position during the initial tilt. By the brake command, the hourglass had already lost 0.420 mL (72 particles) to the table.
 
 ## Reproduction
 
@@ -36,4 +63,16 @@ done
 python score_viewpair.py
 ```
 
-`viewpair_guard.py` is the study copy of `tools/run_isolated_perception_job.py`. It pins one RTX 4090, serializes work and stops its own child if foreign GPU compute appears. Render the two camera windows with `python render_viewpair.py viewpair-frozen-02` or `viewpair-frozen-06` and encode its JPEG stream at 10 fps. The full local movies are `media/viewpair-double-06.mp4` and `media/viewpair-hourglass.mp4`.
+`viewpair_guard.py` is the study copy of `tools/run_isolated_perception_job.py`. It pins one RTX 4090, serializes work and stops its own child if foreign GPU compute appears. Render the two camera windows with `python render_viewpair.py viewpair-frozen-02` or `viewpair-frozen-06` and encode its JPEG stream at 10 fps. The combined frozen movie is `media/opposing-cup-views.mp4`. The individual exports are `media/viewpair-double-06.mp4` and `media/viewpair-hourglass.mp4`.
+
+For the conditional follow-up, the native teacher sources are in `shape-flow-v1/viewpair-teach-src` (the existing `curves-repair-src` teacher plus the opposite-view recorder). The live sources in `shape-flow-v1/viewpair-live-src` add `pour_paired_gain.py` and the updated `pour_transport.py` and `pour_recording.py` to the frozen source. The manifests pin those files and each episode records the checkpoint digest. On the registered host, from the native study directory:
+
+```sh
+python3 run_viewpair_followup.py
+# In the Isaac Python environment with the same source and output mounts:
+python audit_viewpair_fresh.py
+python render_viewpair.py viewpair-fresh-02-0 | ffmpeg -framerate 10 -f image2pipe \
+  -vcodec mjpeg -i - -c:v libx264 -pix_fmt yuv420p double-normal.mp4
+```
+
+The guarded runner reuses completed receipts and fits only after the registered camera check passes. The audit includes every reserved start, compares both signals only through the live brake and verifies that the test recording hashes are separate from the training and model-selection recordings.

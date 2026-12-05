@@ -32,7 +32,8 @@ def main():
         with h5py.File(folder/"episode.hdf5") as h:
             d=h["data/demo_0"]; t=d["time"][:]
             assert len(t)==len(decisions)
-            assert max(abs(t-d["obs/opposite_detail_time"][:]))<.0001
+            for camera in ("cup_detail","opposite_detail"):
+                assert max(abs(t-d["obs/"+camera+"_time"][:]))<.0001
             start=next((i for i,v in enumerate(decisions) if "rim_xy" in v),None)
             if start is not None:
                 stop=next((i for i in range(start,len(t)) if decisions[i].get("stop_latched") is not None),len(t)-1)
@@ -52,7 +53,11 @@ def main():
                 r["original_on_same_frames"]=metrics(times,truth,front,original_call)
                 two=first_index(truth>=2)
                 r["actual_brake_delay_s"]=float(times[-1]-times[two]) if two is not None and last else None
+                if last:
+                    samples=read(folder/"samples.json")
+                    r["table_spill_ml_by_brake"]=samples[stop-1]["ever_table_ml"]
         rows.append(r)
+    assert len({r["recording_sha256"] for r in rows})==len(original["fresh"])
     write(DEST/"fresh-results.json",dict(checkpoint_sha256=trained["sha256"],cases=rows,
         physical_lifts=sum(bool(r["physical_lift"]) for r in rows),
         confirmed_lifts=sum(bool(r["physical_and_visual_grasp"]) for r in rows),

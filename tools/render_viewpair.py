@@ -12,12 +12,21 @@ from pour_guard_vision import project
 
 def render(label):
     folder,=[p.parent for p in (HOST/"outputs/shape-flow-v1"/label).glob("*/*/metrics.json")]
-    score=read(DEST/(label+"-score.json"))
     spec=read(folder/"parameters.json")
     decisions=read(folder/"policy-decisions.json")
-    with np.load(DEST/(label+"-crops.npz")) as data, h5py.File(folder/"episode.hdf5") as h:
+    fresh=label.startswith("viewpair-fresh-")
+    start=next(i for i,row in enumerate(decisions) if "rim_xy" in row)
+    brake_row=next((row for row in decisions if row.get("stop_latched") is not None),None)
+    brake=brake_row["t"] if brake_row else None
+    brake_reason=brake_row["stop_latched"] if brake_row else ""
+    estimates={}
+    if not fresh:
+        with np.load(DEST/(label+"-crops.npz")) as data:
+            for cam in CAMS:
+                estimates[cam]=data["gain_"+cam]
+            assert abs(data["time"][0]-decisions[start]["t"])<.0001
+    with h5py.File(folder/"episode.hdf5") as h:
         d=h["data/demo_0"]; ts=d["time"][:]
-        start=int(np.argmin(abs(ts-data["time"][0])))
         center=np.array(decisions[start]["rim_xy"])
         gt=d["ground_truth/cup_ml"][:]
         gains=np.r_[0.,gt[:-1]-gt[0]]
@@ -41,15 +50,22 @@ def render(label):
             for col,(cam,box) in enumerate(zip(CAMS,windows)):
                 x=8+col*448; nm=("Original view","Opposite view")[col]
                 j=i-start
-                value="" if not 0<=j<len(data["time"]) else f"  ·  estimate {data['gain_'+cam][j]:.2f} mL"
+                value=""
+                if cam in estimates and 0<=j<len(estimates[cam]):
+                    value=f"  ·  estimate {estimates[cam][j]:.2f} mL"
                 dr.text((x,55),nm+value,font=small,fill="#123d38")
                 with Image.open(io.BytesIO(bytes(d["obs/"+cam+"_image"][i]))) as photo:
                     frame.paste(photo.crop(box),(x,86))
-            brake=score["actual_brake_s"]
-            status=("Braking on "+str(score["actual_brake_reason"]).replace("_"," ")
+            status=("Braking on "+brake_reason.replace("_"," ")
                     if brake is not None and ts[i]>=brake-.0001 else str(decisions[i]["mode"]).replace("_"," ").capitalize())
-            dr.text((12,542),"Original controller: "+status,font=small,fill="#173330")
-            dr.text((555,542),"Opposite camera: recording only",font=small,fill="#173330")
+            if fresh:
+                value=decisions[i].get("gain_ml")
+                detail="Two-view gain estimate" + (f"  {value:.2f} mL" if value is not None else "  —")
+                dr.text((12,542),status,font=small,fill="#173330")
+            else:
+                detail="Opposite camera: recording only"
+                dr.text((12,542),"Original controller: "+status,font=small,fill="#173330")
+            dr.text((555,542),detail,font=small,fill="#173330")
             if i==poster:frame.save(DEST/(label+".webp"),lossless=True)
             if i%2==0:
                 frame.save(sys.stdout.buffer,format="JPEG",quality=90)
