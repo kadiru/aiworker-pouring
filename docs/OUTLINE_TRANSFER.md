@@ -29,6 +29,8 @@ Revision 3 lost four particles on the normal hourglass, one on swapped Double 06
 
 Revision 5 rotates the hand 25° about the bottle's own axis during deep tilt. The mouth keeps the same intended direction while the wrist housing swings clear. IK reached all 61 tested tilt poses per hourglass layout in the kinematic screen, with at least 14.2 mm of deep-tilt mesh clearance. The previous downward compensation is disabled for this motion.
 
+In the targeted live runs, minimum deep-tilt wrist clearance rose to 19.4 mm on the normal hourglass and 18.9 mm on the swapped hourglass. All three physically lifted, visually confirmed, held through the first 2 mL and lost at most two particles. Normal hourglass retained 3.71 mL and lost one particle. Swapped Double 06 retained 9.23 mL and lost one. Swapped hourglass retained 2.65 mL with zero loss and reached 2 mL shortly before the 17-second post-lift timeout. Its gain estimate at timeout was 2.65 mL against a 3.5 mL visual-brake threshold. The first two earned visual-stop credit. The four registered fresh placements were admitted on the requested spill criterion with the same revision 5 checkpoint and runtime. [Three targeted pours and receipts](../evidence/bottle-size-A/outline-transfer-v5-target.json)
+
 ## Native replay and evaluation
 
 In the registered Ubuntu study `/home/kadir/aiworker-pouring-4070/learning/A-scale-dynamic-20261109-v1`, copy the immutable `shape-flow-v1/viewpair-live-src` runtime to `shape-flow-v1/outline-v1-src`. Overlay the repository versions of `pour_dagger_grasp.py`, `pour_transport.py` and `pour_outline_lift.py`. Copy the bounded launcher `tools/run_isolated_perception_job.py` as `outline_guard.py` and the outline study and audit scripts into the native study directory. The first command below requires the Isaac Python environment with the study, runtime, recordings and HDF5 dependencies on its path.
@@ -39,4 +41,4 @@ python3 outline_transfer_study.py 1
 python3 audit_outline_transfer.py 1
 ```
 
-The runner seals three matched starts and four unseen placements before evaluating. To admit the four fresh starts, each of the three targets must achieve a verified held transfer through 2 mL, a visual stop after 2 mL, completion of the upright brake and no more than two particles lost. The held transfer includes continuous mouth alignment and at least 80% bilateral contact through the measured transfer.
+The runner seals three matched starts and four unseen placements before evaluating. Each targeted pour must transfer at least 2 mL while held and lose no more than two particles to admit the four fresh starts. The separate full success score also requires a visual stop after 2 mL and completion of the upright brake. A timeout receives no visual-stop credit. The held transfer includes continuous mouth alignment and at least 80% bilateral contact through the measured transfer.

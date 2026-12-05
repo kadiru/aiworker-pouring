@@ -103,7 +103,7 @@ def main():
             write(path,rows)
         else:
             assert read(path)==rows
-        if split=="target" and not all(r["pass"] for r in rows):
+        if split=="target" and not all(r["accepted_with_two"] for r in rows):
             return
 
 

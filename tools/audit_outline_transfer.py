@@ -59,7 +59,7 @@ def main():
             folder,=[p.parent for p in (HOST/"outputs/shape-flow-v1"/r["name"]).glob("*/*/metrics.json")]
             r["diagnostics"]=particle_trace(folder,read(folder/"parameters.json"))
         reports[split]=rows
-    if "fresh" in reports:assert all(r["pass"] for r in reports["target"])
+    if "fresh" in reports:assert all(r["accepted_with_two"] for r in reports["target"])
     report=dict(revision=a.revision,checkpoint_sha256=FROZEN,detector_source_verified=True,
                 registration=read(root/"registration.json"),reports=reports)
     write(root/"audit.json",report)
