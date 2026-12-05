@@ -1,6 +1,7 @@
 """Cup-relative, post-lift skills. The inherited grasp path runs without modification."""
 import io
 import math
+from collections import deque
 
 import numpy as np
 from PIL import Image
@@ -113,6 +114,7 @@ class TransportActor(LiveActor):
         self.upright_since = None
         self.elapsed_tilt = 0.
         self.smoothed_gain = 0.
+        self.recent_gain = deque(maxlen=9)
 
     def locate_cup(self, obs, robot):
         table = self.grasp_servo.table_z
@@ -170,6 +172,8 @@ class TransportActor(LiveActor):
                                    self.bottle["outer_body_diameter_m"]/2)
         rates, gate = self.motion(torch.tensor([features+self.shape_inputs], dtype=torch.float32, device="cuda"))
         lateral_mm, angle_step = (rates[0].cpu().numpy()*[4., 2.]).tolist()
+        learned_step = angle_step
+        flow = None
         original_gain_probability = prob
         stop_gain = self.smoothed_gain
         if self.paired_level is not None:
@@ -189,9 +193,22 @@ class TransportActor(LiveActor):
             self.braking = True
             self.brake_reason = "skill_timeout"
         if self.braking:
-            self.phase_angle = max(0., self.phase_angle-2.4)
+            return_step = 2.4
+            if repair and repair.get("flow_pacing"):
+                # Ease the final rotation to avoid sloshing liquid out near upright.
+                return_step = float(np.clip(.034*self.phase_angle+.15,.28,2.4))
+            self.phase_angle = max(0., self.phase_angle-return_step)
         elif distance < .007 and self.rim_confidence >= .45:
             limit, lead = (155., 7.) if self.curved else (134., 4.)
+            if repair and repair.get("flow_pacing"):
+                self.recent_gain.append((t,stop_gain))
+                if tilt >= 124.:
+                    angle_step = min(angle_step,.28)
+                    past,gain_then = self.recent_gain[0]
+                    if stop_gain >= .8 and t-past >= .3:
+                        # Modulate flow while the independent four-vote brake observes the cup.
+                        flow = (stop_gain-gain_then)/(t-past)
+                        angle_step = float(np.clip(.10*(1.6-flow),-.32,.12))
             self.phase_angle = min(limit, max(0., tilt)+lead, self.phase_angle+angle_step)
         # Keep the dynamic bottle bottom above the rim throughout the rotation.
         rot = Rotation.from_euler("x", -self.phase_angle, degrees=True).as_matrix()
@@ -241,7 +258,8 @@ class TransportActor(LiveActor):
         self.diagnostics.append(dict(t=t, mode=mode, stop_latched=self.brake_reason,
             rim_xy=self.center.tolist(), rim_confidence=self.rim_confidence, observed_lip_xyz=lip.tolist(),
             distance_m=distance, tilt_deg=tilt, commanded_tilt_deg=self.phase_angle,
-            learned_lateral_mm=lateral_mm, learned_tilt_increment_deg=angle_step,
+            learned_lateral_mm=lateral_mm, learned_tilt_increment_deg=learned_step,
+            paced_tilt_increment_deg=angle_step, estimated_flow_ml_s=flow,
             route=int(gate.argmax(1)) if self.saved["routed"] else None,
             gain_ml=stop_gain, motion_gain_ml=self.smoothed_gain, gain_probability=prob,
             motion_gain_probability=original_gain_probability, error=getattr(self,"failure",None)))

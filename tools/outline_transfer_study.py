@@ -27,6 +27,8 @@ def prepare(revision, offset):
             label = f"outline-v{revision}-{split}-{parent}"
             spec = dict(case,name=label,outline_lift_transport={"pour_offset_xy_m":list(offset)},
                         record_particle_diagnostics=True)
+            if revision>=2:
+                spec["outline_lift_transport"]["flow_pacing"]=True
             if split=="fresh":
                 spec["seed"]=825201+index
                 dx,dy=((.007,.009),(-.011,-.006),(.009,-.010),(-.008,.012))[index]

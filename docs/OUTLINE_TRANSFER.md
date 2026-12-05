@@ -15,6 +15,12 @@ Replay included eleven previous episodes. Nine had accepted initial outline fits
 
 During the original normal hourglass pour, the mouth was about 10 mm off-center as flow began. The repaired motion reduces mouth height as the bottle tilts and shifts its aim against the outgoing stream. Particle positions are logged separately for diagnosing spill.
 
+## Three matched pours with outline lift verification
+
+All three original layouts lifted, held the mouth over the rim, transferred at least 2 mL and braked on visual confirmation. Revision 1 retained 7.44 mL with 10 particles lost on the normal hourglass, 15.76 mL with four lost on swapped Double 06, and 9.90 mL with 11 lost on the swapped hourglass. Zero of three met the two-particle limit. No fresh placements ran on this revision. [Per-trial evidence](../evidence/bottle-size-A/outline-transfer-v1.json)
+
+The normal hourglass lost two particles by the brake command and eight afterwards. All four Double 06 losses occurred about three seconds after the brake as the wrist approached upright. Revision 2 uses the rate of change in observed cup gain to slow or reverse the tilt increment once liquid is landing. The final part of the rotation back to upright eases out to reduce sloshing. The checkpoint, gain filter, vote thresholds and brake trigger are identical.
+
 ## Native replay and evaluation
 
 In the registered Ubuntu study `/home/kadir/aiworker-pouring-4070/learning/A-scale-dynamic-20261109-v1`, copy the immutable `shape-flow-v1/viewpair-live-src` runtime to `shape-flow-v1/outline-v1-src`. Overlay the repository versions of `pour_dagger_grasp.py`, `pour_transport.py` and `pour_outline_lift.py`. Copy the bounded launcher `tools/run_isolated_perception_job.py` as `outline_guard.py` and the outline study and audit scripts into the native study directory. The first command below requires the Isaac Python environment with the study, runtime, recordings and HDF5 dependencies on its path.
