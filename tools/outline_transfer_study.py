@@ -29,6 +29,12 @@ def prepare(revision, offset):
                         record_particle_diagnostics=True)
             if revision>=2:
                 spec["outline_lift_transport"]["flow_pacing"]=True
+            if revision>=3:
+                if case["bottle_shape"]=="hourglass":
+                    spec["outline_lift_transport"]["rim_clearance"]=True
+                else:
+                    # Keep the prior spill-free Double 06 motion for this shape.
+                    spec["outline_lift_transport"]["pour_offset_xy_m"]=[.003,-.005]
             if split=="fresh":
                 spec["seed"]=825201+index
                 dx,dy=((.007,.009),(-.011,-.006),(.009,-.010),(-.008,.012))[index]

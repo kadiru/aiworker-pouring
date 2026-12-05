@@ -75,6 +75,27 @@ def profile_features(bottle):
     return [*((radii+WALL)/.070), bottle["mass_kg"]/.45, bottle["grasp_height_m"]/lip]
 
 
+def bottle_shell_at_lip(profile):
+    from pour_bottle_geometry import WALL
+    rings = np.asarray(profile)
+    z = np.unique(np.r_[rings[:,0],np.linspace(rings[0,0],rings[-1,0],64)])
+    radius = np.interp(z,*rings.T)[:,None]+WALL
+    az = np.linspace(0,2*np.pi,72,endpoint=False)
+    return radius*np.cos(az),radius*np.sin(az),z[:,None]-rings[-1,0]
+
+
+def receiving_clearance(shell, angle, aim, cup):
+    """Minimum lip height above the rim for the shell over the cup and table."""
+    x,y,z = shell
+    sin,cos = math.sin(angle),math.cos(angle)
+    world_y = y*cos+z*sin
+    world_z = z*cos-y*sin
+    over_cup = np.hypot(x+aim[0],world_y+aim[1])<=cup["rim_radius_m"]+.006
+    rim_drop = -world_z[over_cup].min() if over_cup.any() else 0.
+    table_drop = -world_z.min()-cup["rim_z_m"]
+    return max(.009,rim_drop+.008,table_drop+.006)
+
+
 class TransportActor(LiveActor):
     def __init__(self, path, cup, bottle):
         super().__init__(path, cup, bottle)
@@ -231,6 +252,12 @@ class TransportActor(LiveActor):
             desired_z = self.grasp_servo.table_z + rim_height + max(.022, drop+.016)
             if repair:
                 desired_z -= bias*min(.012,max(0.,desired_z-self.grasp_servo.table_z-rim_height-.010))
+                if repair.get("rim_clearance"):
+                    if not hasattr(self,"bottle_shell"):
+                        self.bottle_shell = bottle_shell_at_lip(profile)
+                    close = receiving_clearance(self.bottle_shell,rad,target_xy-self.center,self.cup)
+                    blend = np.clip((self.phase_angle-105.)/20.,0.,1.)
+                    desired_z += blend*(self.grasp_servo.table_z+rim_height+close-desired_z)
             previous = np.clip(self.commanded_lip, lip-.012, lip+.012)
             direction = target_xy-previous[:2]
             step = min(1., lateral_mm*.001/max(np.linalg.norm(direction), 1e-8))

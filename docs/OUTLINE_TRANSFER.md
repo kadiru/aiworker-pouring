@@ -21,6 +21,10 @@ All three original layouts lifted, held the mouth over the rim, transferred at l
 
 The normal hourglass lost two particles by the brake command and eight afterwards. All four Double 06 losses occurred about three seconds after the brake as the wrist approached upright. Revision 2 uses the rate of change in observed cup gain to slow or reverse the tilt increment once liquid is landing. The final part of the rotation back to upright eases out to reduce sloshing. The checkpoint, gain filter, vote thresholds and brake trigger are identical.
 
+Revision 2 passed swapped Double 06 with 8.77 mL received and zero lost. The normal and swapped hourglass retained 4.28 and 6.16 mL and lost 13 and five particles. The sampled stream medians passed within 2.2 mm of cup center on both hourglass starts. On the normal start, several source droplets still crossed more than 30 mm downstream of center, beyond the 21.6 mm rim radius. [Revision 2 measurements](../evidence/bottle-size-A/outline-transfer-v2.json)
+
+Revision 3 preserves the Double 06 motion. For the hourglass it calculates clearance from the tilted shell above the actual cup opening and the rest of the shell above the table. This permits a shorter drop into the cup while allowing room for the curved shoulder outside the rim.
+
 ## Native replay and evaluation
 
 In the registered Ubuntu study `/home/kadir/aiworker-pouring-4070/learning/A-scale-dynamic-20261109-v1`, copy the immutable `shape-flow-v1/viewpair-live-src` runtime to `shape-flow-v1/outline-v1-src`. Overlay the repository versions of `pour_dagger_grasp.py`, `pour_transport.py` and `pour_outline_lift.py`. Copy the bounded launcher `tools/run_isolated_perception_job.py` as `outline_guard.py` and the outline study and audit scripts into the native study directory. The first command below requires the Isaac Python environment with the study, runtime, recordings and HDF5 dependencies on its path.
