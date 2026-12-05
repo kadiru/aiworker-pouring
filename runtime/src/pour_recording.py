@@ -53,8 +53,13 @@ class PourRecording:
             assert detail_resolution in (768,1024) and detail_focal in (.030,.045)
             definitions['cup_detail'] = ('/World/CupDetailCamera',
                 [.85,-.55,1.35], [.495,-.225,1.060], [0,0,1], detail_focal)
+        if spec.get('record_opposite_detail'):
+            # Reflect the original eye in the vertical line through its aim point.
+            _, eye, aim, up, focal = definitions['cup_detail']
+            opposite = [2*aim[0]-eye[0], 2*aim[1]-eye[1], eye[2]]
+            definitions['opposite_detail'] = ('/World/OppositeCupDetailCamera', opposite, aim, up, focal)
         for name, (path, eye, target, up, focal) in definitions.items():
-            size = (detail_resolution,detail_resolution) if name == 'cup_detail' else CAMERA_SIZE
+            size = (detail_resolution,detail_resolution) if name in ('cup_detail','opposite_detail') else CAMERA_SIZE
             self.camera_sizes[name] = size
             camera = Camera(prim_path=path, name='pour_'+name, frequency=-1,
                             resolution=size, annotator_device='cpu')
@@ -143,6 +148,12 @@ class PourRecording:
             self.file.attrs['camera_rig'] = 'A_task_wrist_cup_detail_v6'
             self.file.attrs['policy_camera_names'] = json.dumps(['task','wrist','cup_detail'])
             self.file.attrs['cup_detail_resolution_wh'] = self.camera_sizes['cup_detail']
+        if spec.get('record_opposite_detail'):
+            self.file.attrs['camera_rig'] = 'matched_opposing_detail'
+            if spec.get('use_paired_gain'):
+                self.file.attrs['policy_camera_names'] = json.dumps(['task','wrist','cup_detail','opposite_detail'])
+            else:
+                self.file.attrs['spectator_camera_names'] = json.dumps(['opposite_detail'])
         self.file.attrs['joint_names'] = json.dumps(NAMES)
         self.file.attrs['control_dt'] = DT
         self.file.attrs['action_semantics'] = 'Absolute joint position targets in radians, held for the following 0.05 simulation seconds'
