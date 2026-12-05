@@ -32,6 +32,10 @@ def prepare(revision, offset):
             if revision>=3:
                 if case["bottle_shape"]=="hourglass":
                     spec["outline_lift_transport"]["rim_clearance"]=True
+                    if revision==4:
+                        spec["outline_lift_transport"]["track_mouth"]=True
+                    if revision>=5:
+                        spec["outline_lift_transport"]["wrist_roll_deg"]=25.
                 else:
                     # Keep the prior spill-free Double 06 motion for this shape.
                     spec["outline_lift_transport"]["pour_offset_xy_m"]=[.003,-.005]

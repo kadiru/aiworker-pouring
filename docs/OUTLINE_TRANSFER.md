@@ -25,6 +25,10 @@ Revision 2 passed swapped Double 06 with 8.77 mL received and zero lost. The nor
 
 Revision 3 preserves the Double 06 motion. For the hourglass it calculates clearance from the tilted shell above the actual cup opening and the rest of the shell above the table. This permits a shorter drop into the cup while allowing room for the curved shoulder outside the rim.
 
+Revision 3 lost four particles on the normal hourglass, one on swapped Double 06 and 16 on the swapped hourglass. Joint-angle replay against the USD collision meshes put the wrist housing within 1 mm of the table in all 129 and 159 pre-brake deep-tilt frames on the two hourglass starts. Revision 4 added bounded downward tracking compensation. Its normal hourglass lost nine particles, and the wrist remained within 1 mm of the table in 130/138 deep-tilt frames. The other revision 4 trials were canceled when this constraint was identified. [Revision 3 recordings](../evidence/bottle-size-A/outline-transfer-v3.json) · [Revision 4 diagnostic trial](../evidence/bottle-size-A/outline-transfer-v4-partial.json)
+
+Revision 5 rotates the hand 25° about the bottle's own axis during deep tilt. The mouth keeps the same intended direction while the wrist housing swings clear. IK reached all 61 tested tilt poses per hourglass layout in the kinematic screen, with at least 14.2 mm of deep-tilt mesh clearance. The previous downward compensation is disabled for this motion.
+
 ## Native replay and evaluation
 
 In the registered Ubuntu study `/home/kadir/aiworker-pouring-4070/learning/A-scale-dynamic-20261109-v1`, copy the immutable `shape-flow-v1/viewpair-live-src` runtime to `shape-flow-v1/outline-v1-src`. Overlay the repository versions of `pour_dagger_grasp.py`, `pour_transport.py` and `pour_outline_lift.py`. Copy the bounded launcher `tools/run_isolated_perception_job.py` as `outline_guard.py` and the outline study and audit scripts into the native study directory. The first command below requires the Isaac Python environment with the study, runtime, recordings and HDF5 dependencies on its path.

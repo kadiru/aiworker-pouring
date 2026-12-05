@@ -264,12 +264,22 @@ class TransportActor(LiveActor):
             xy = previous[:2]+step*direction
             z = previous[2]+np.clip(desired_z-previous[2], -.003, .003)
             self.commanded_lip = np.r_[xy,z]
+            if repair and repair.get("track_mouth") and self.phase_angle>110.:
+                # Joint feedback shows the loaded hand tracks high at deep tilt.
+                # Bound compensation below the shell clearance allowance.
+                xy = xy+np.clip(.75*(xy-lip[:2]),-.004,.004)
+                z += np.clip(.85*(z-lip[2]),-.006,.006)
         target_tcp = np.r_[xy, z]-offset*target_up
+        wrist = rot@WRIST
+        if repair and repair.get("wrist_roll_deg"):
+            fraction = np.clip((self.phase_angle-80.)/40.,0.,1.)
+            roll = repair["wrist_roll_deg"]*fraction*fraction*(3.-2.*fraction)
+            wrist = rot@Rotation.from_euler("z",roll,degrees=True).as_matrix()@WRIST
         try:
             if self.rim_confidence < .45:
                 raise ValueError("cup not localized")
             self.fk.q = np.clip(q, self.arm_limits[0]+1e-6, self.arm_limits[1]-1e-6)
-            arm = np.radians(self.fk.solve_pose(target_tcp, rot@WRIST))
+            arm = np.radians(self.fk.solve_pose(target_tcp, wrist))
         except ValueError as error:
             self.brake_reason = "unreachable_or_unlocalized"
             self.finished = True
@@ -284,6 +294,7 @@ class TransportActor(LiveActor):
         self.steps += 1
         self.diagnostics.append(dict(t=t, mode=mode, stop_latched=self.brake_reason,
             rim_xy=self.center.tolist(), rim_confidence=self.rim_confidence, observed_lip_xyz=lip.tolist(),
+            requested_lip_xyz=[float(xy[0]),float(xy[1]),float(z)],
             distance_m=distance, tilt_deg=tilt, commanded_tilt_deg=self.phase_angle,
             learned_lateral_mm=lateral_mm, learned_tilt_increment_deg=learned_step,
             paced_tilt_increment_deg=angle_step, estimated_flow_ml_s=flow,
