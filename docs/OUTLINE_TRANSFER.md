@@ -31,6 +31,21 @@ Revision 5 rotates the hand 25° about the bottle's own axis during deep tilt. T
 
 In the targeted live runs, minimum deep-tilt wrist clearance rose to 19.4 mm on the normal hourglass and 18.9 mm on the swapped hourglass. All three physically lifted, visually confirmed, held through the first 2 mL and lost at most two particles. Normal hourglass retained 3.71 mL and lost one particle. Swapped Double 06 retained 9.23 mL and lost one. Swapped hourglass retained 2.65 mL with zero loss and reached 2 mL shortly before the 17-second post-lift timeout. Its gain estimate at timeout was 2.65 mL against a 3.5 mL visual-brake threshold. The first two earned visual-stop credit. The four registered fresh placements were admitted on the requested spill criterion with the same revision 5 checkpoint and runtime. [Three targeted pours and receipts](../evidence/bottle-size-A/outline-transfer-v5-target.json)
 
+## Four fresh autonomous layouts
+
+The three qualifying targeted transfers opened four reserved Isaac Sim starts on December 5. Each used a new seed and a new bottle and cup placement. The two-view stop detector and the revision 5 controller stayed frozen through evaluation. [Target and fresh trial records](../evidence/bottle-size-A/outline-transfer-v5.json)
+
+| Fresh bottle and layout | Cup gain | Particles lost | Outcome |
+|---|---:|---:|---|
+| Double-curved 06, normal | 6.13 mL | 0 | Visual stop 1.45 s after 2 mL |
+| Double-curved 06, swapped | 0 mL | 0 | Weak outline fit and no verified physical lift |
+| Hourglass, normal | 3.24 mL | 7 | Visual stop after 0.60 s. One particle had reached the table by braking |
+| Hourglass, swapped | 0 mL | 0 | Neck confidence peaked at 0.632, below the 0.65 proposal threshold |
+
+Two of four starts transferred at least 2 mL and stopped visually. One of four passed the two-particle limit. The two starts that never poured count as failures. The next development checks are bottle localization on both swapped placements and the six later losses on the normal hourglass.
+
+The final controller runs from the sealed `outline-v5-src` snapshot. The native command was `python3 outline_transfer_study.py 5 --offset .004 -.010`. All 17 simulation receipts across the development and evaluation runs report clean exits on the guarded RTX 4090. To make recording space, 60 closed AIWorker files totaling 4.68 GB were copied to the external backup disk and hash-verified before replacing the original host paths with links. The manifest is at `/media/kadir/backup/AIWorker-archive/2026-12-05/manifest.jsonl`. Containers replaying those older files need that archive mounted read-only at the same path.
+
 ## Native replay and evaluation
 
 In the registered Ubuntu study `/home/kadir/aiworker-pouring-4070/learning/A-scale-dynamic-20261109-v1`, copy the immutable `shape-flow-v1/viewpair-live-src` runtime to `shape-flow-v1/outline-v1-src`. Overlay the repository versions of `pour_dagger_grasp.py`, `pour_transport.py` and `pour_outline_lift.py`. Copy the bounded launcher `tools/run_isolated_perception_job.py` as `outline_guard.py` and the outline study and audit scripts into the native study directory. The first command below requires the Isaac Python environment with the study, runtime, recordings and HDF5 dependencies on its path.

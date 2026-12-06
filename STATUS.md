@@ -1,6 +1,8 @@
 # AIWorker — Pouring & Al-Jazari — Status
 
-Updated December 5, 2026 (America/Los_Angeles).
+Updated December 6, 2026 (America/Los_Angeles).
+
+**December 5 lift and stream repair, audited December 6.** On the RTX 4090, all three targeted Isaac Sim pours transferred at least 2 mL and lost at most one particle. Two stopped visually. The swapped hourglass stopped on timeout. Of four fresh placements, normal Double-curved 06 passed with zero spill, the normal hourglass lost seven particles, and neither swapped bottle completed a lift. Next, replay the swapped bottle proposals and the six normal-hourglass particles lost after the brake. [Study, commands and four fresh outcomes](docs/OUTLINE_TRANSFER.md#four-fresh-autonomous-layouts)
 
 **Opposing cup cameras, December 4–5 (Pacific).** In two frozen Isaac Sim reruns on the RTX 4090, the opposite view recovered Double-curved 06's missed visual brake, meeting the gate for retraining. A new two-view stop detector trained on 1,194 paired observations. In four fresh layouts, all four bottles lifted and the two normal layouts transferred liquid. Live brakes came 0.50 s (Double 06) and 0.75 s (hourglass) after 2 mL landed. Spill was one and 91 particles respectively. Both swapped layouts failed visual lift confirmation. One of four passed the two-particle limit and none completed the transfer spill-free. Next, diagnose swapped lift verification and hourglass stream placement. [Paired camera frames, measurements and reproduction](docs/OPPOSING_CUP_VIEWS.md#four-fresh-autonomous-layouts)
 
