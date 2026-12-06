@@ -75,20 +75,27 @@ class GraspServo:
         uv=uv[0].cpu().numpy();confidence=float(conf[0])
         arm=q[:7].copy();grip=0.
         if self.stage=="locate":
-            if confidence>=.65:self.initial.append(uv)
+            verified_search = robot.spec.get("outline_lift_transport", {}).get("verified_search", False)
+            if confidence >= (.50 if verified_search else .65):self.initial.append(uv)
             else:self.initial.clear()
             if len(self.initial)>=4:
                 initial=np.array(self.initial[-4:])
-                if np.max(np.linalg.norm(initial-initial.mean(0),axis=1))<2.:
+                ready = np.max(np.linalg.norm(initial-initial.mean(0),axis=1))<2.
+                if ready:
                     self.uv=np.median(initial,axis=0)
                     self.base=plane_point(self.uv,self.table_z+self.lip,self.cal)-[0.,0.,self.lip]
                     if robot.spec.get("outline_lift_transport"):
-                        from pour_outline_lift import edge_cost, initial_pose
+                        from pour_outline_lift import edge_cost, initial_pose, verified_pose
                         self.profile=actor.bottle["profile"]
-                        base,self.initial_outline=initial_pose(edge_cost(obs["task_encoded"]),
-                                                               self.cal,self.profile,self.base)
+                        locate = verified_pose if verified_search else initial_pose
+                        base,self.initial_outline=locate(edge_cost(obs["task_encoded"]),
+                                                        self.cal,self.profile,self.base)
                         if self.initial_outline>=.58:
                             self.base=base
+                    if verified_search and self.initial_outline < .70:
+                        self.initial.clear()
+                        ready = False
+                if ready:
                     current=actor.fk.fk(q[:7])[0]
                     self.correction=self.base+[0.,0.,self.grasp_height]-current
                     actor.fk.q=np.array([-.25,-.45,-.15,-1.4,0.,.25,0.])

@@ -57,3 +57,41 @@ python3 audit_outline_transfer.py 1
 ```
 
 The runner seals three matched starts and four unseen placements before evaluating. Each targeted pour must transfer at least 2 mL while held and lose no more than two particles to admit the four fresh starts. The separate full success score also requires a visual stop after 2 mL and completion of the upright brake. A timeout receives no visual-stop credit. The held transfer includes continuous mouth alignment and at least 80% bilateral contact through the measured transfer.
+
+## December 6 follow-up on the three failed placements
+
+The swapped Double 06 neck proposal was about 140 mm from the bottle in the original recording. The previous outline search extended only 55 mm per axis. On the swapped hourglass, all 161 neck-confidence readings were below 0.65, so the controller never attempted an outline fit. The repair accepts four stable neck observations at confidence 0.50 as a search proposal. It first tries the local fit, then searches up to 150 mm per axis if necessary. A silhouette score of at least 0.70 is required to approach the bottle. Lift confirmation still requires finger obstruction and five consecutive visual votes.
+
+At the first eligible decision frame, the repaired fit missed swapped Double 06 by 5.4 mm and the swapped hourglass by 1.1 mm. Across 15 archived starts, 14 produced an accepted fit and none of those 14 stationary frames produced a false lift vote. [Recorded-frame replay](../evidence/bottle-size-A/swapped-outline-replay.json)
+
+On the previous normal hourglass run, one bottle-origin particle hit the table before braking. The remaining six appeared outside the bottle about 3.45 seconds after braking, when the wrist had returned to about 16° from upright. Bottle inventory fell by 0.070 mL in one observation. The revised return slows rotation below 90°, withdraws toward the observed pickup location by up to 85 mm, and adds up to 12 mm of vertical clearance. The checkpoint, camera inputs, gain filter, voting rule, timeout and liquid physics are frozen.
+
+| Matched 4090 Isaac Sim placement | Previous cup gain / particles lost | Repaired cup gain / particles lost | Brake |
+|---|---:|---:|---|
+| Double-curved 06, swapped | 0 mL / 0, missed lift | 9.56 mL / 0 | Visual |
+| Hourglass, swapped | 0 mL / 0, missed localization | 5.19 mL / 0 | Timeout |
+| Hourglass, normal | 3.24 mL / 7 | 2.98 mL / 0 | Visual |
+
+All three completed the upright brake. On the normal hourglass the bottle base ended 83.7 mm from cup center, compared with 6.0 mm previously. On the swapped hourglass the stop model estimated 2.64 mL at timeout, against 4.76 mL measured and a 3.5 mL visual threshold. The run qualified for the transfer-and-spill gate.
+
+The original revision 6 launch exited before the first movement because the native script directory shadowed the sealed outline module. It produced no scored trial. Revision 7 runs the simulator entry point directly inside the sealed directory. The four fresh placements and seeds were registered before the first scored launch. Three full-length original placements must pass on that same runtime before the runner admits the four fresh ones.
+
+To reproduce in the native Ubuntu study, copy `shape-flow-v1/outline-v5-src` to a new `shape-flow-v1/outline-v7-src` and overlay the three runtime files named above. Copy `tools/run_isolated_perception_job.py` to `outline_sealed_guard.py`. The replay script runs in the CPU Isaac Python environment with the sealed runtime first on its module path. The following commands use the Ubuntu host Python and study working directory.
+
+```sh
+python3 outline_transfer_study.py 7
+python3 audit_outline_transfer.py 7
+```
+
+### Four fresh placements on December 6
+
+| Fresh 4090 Isaac Sim placement | Cup gain | Particles lost | Brake and delay after 2 mL |
+|---|---:|---:|---|
+| Double-curved 06, normal | 5.09 mL | 0 | Visual, 1.25 s |
+| Double-curved 06, swapped | 8.15 mL | 0 | Visual, 2.20 s |
+| Hourglass, normal | 3.31 mL | 0 | Visual, 0.60 s |
+| Hourglass, swapped | 3.14 mL | 0 | Timeout, 0.30 s |
+
+All four fresh starts physically lifted, visually confirmed the lift, maintained alignment through 2 mL, retained at least 2 mL and returned upright with zero particle loss. Three stopped on the visual signal. At timeout on the fresh swapped hourglass, measured gain was 2.75 mL and the detector estimated 2.05 mL. On the matched swapped hourglass, measured gain had already exceeded the visual threshold before timeout. These two cases warrant separate checks of time available for flow and visual underestimation. The benchmark ends after braking upright and measures the first transfer. Filling to near-full and setting the bottle down require separate evaluation. [Sealed manifests, seven recordings' checksums, metrics and GPU receipts](../evidence/bottle-size-A/outline-transfer-v7.json)
+
+The seven evaluations used 45.6 minutes of elapsed simulator-job time, summed from the receipts. No training ran. Each job used only the RTX 4090, with a four-CPU quota, a 16 GiB memory limit and the foreign-job guard active. To make recording space, 153 closed AIWorker recordings totaling 2.84 GB were copied to the external disk, verified individually by SHA-256 and linked at their original host paths. The archive manifest is `/media/kadir/backup/AIWorker-archive/2026-12-06/manifest.jsonl`.

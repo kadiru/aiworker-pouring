@@ -1,6 +1,7 @@
 """Compare source identities, matched simulations and particle evidence after a repair."""
 import argparse
 from collections import Counter
+import math
 from pathlib import Path
 import statistics
 
@@ -32,7 +33,14 @@ def particle_trace(folder,spec):
             if z<.0035:
                 losses[i]=p["origin"]
     outlines=[r["lift_outline"] for r in decisions if r.get("lift_outline")]
+    at_brake = {} if brake is None else dict(
+        estimated_gain_ml=decisions[brake]["gain_ml"],
+        measured_gain_ml=rows[max(0,brake-1)]["cup_ml"]-rows[0]["cup_ml"],
+        gain_probability=decisions[brake]["gain_probability"],
+        tilt_deg=decisions[brake]["tilt_deg"])
     return dict(actual_brake_delay_s=None if two is None or brake is None else round(decisions[brake]["t"]-rows[two]["t"],3),
+                at_brake=at_brake,
+                final_base_distance_from_cup_mm=1000*math.dist(rows[-1]["bottle_pose_xyz"][:2],spec["cup_world"][:2]),
                 table_spill_by_brake_ml=None if brake is None else rows[max(0,brake-1)]["ever_table_ml"],
                 initial_outline=next((r["initial_outline"] for r in decisions if "initial_outline" in r),None),
                 raised_and_stationary_scores_at_confirmation=outlines[-1] if outlines else None,

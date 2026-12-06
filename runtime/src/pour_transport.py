@@ -183,6 +183,14 @@ class TransportActor(LiveActor):
             # Retreat against the outgoing stream as the bottle tilts.
             bias = np.clip((tilt-55.)/55.,0.,1.)
             target_xy = self.target_xy + np.asarray(repair["pour_offset_xy_m"])*bias
+        retreat = 0.
+        if self.braking and repair and repair.get("clear_return"):
+            # Once the mouth points above horizontal, withdraw toward the
+            # observed pickup area so the broad base clears the receiving cup.
+            fraction = np.clip((87.-tilt)/55., 0., 1.)
+            retreat = fraction*fraction*(3.-2.*fraction)
+            toward_source = self.grasp_servo.base[:2]-self.center
+            target_xy = target_xy + retreat*toward_source*min(1., .085/max(np.linalg.norm(toward_source), 1e-8))
         delta = target_xy - lip[:2]
         distance = float(np.linalg.norm(delta))
         current = level_image(observation["cup_detail_encoded"], self.center, self.detail_cal)
@@ -218,6 +226,8 @@ class TransportActor(LiveActor):
             if repair and repair.get("flow_pacing"):
                 # Ease the final rotation to avoid sloshing liquid out near upright.
                 return_step = float(np.clip(.034*self.phase_angle+.15,.28,2.4))
+                if repair.get("clear_return"):
+                    return_step = min(return_step, .95 + 1.45*np.clip((self.phase_angle-50.)/40.,0.,1.))
             self.phase_angle = max(0., self.phase_angle-return_step)
         elif distance < .007 and self.rim_confidence >= .45:
             limit, lead = (155., 7.) if self.curved else (134., 4.)
@@ -258,6 +268,7 @@ class TransportActor(LiveActor):
                     close = receiving_clearance(self.bottle_shell,rad,target_xy-self.center,self.cup)
                     blend = np.clip((self.phase_angle-105.)/20.,0.,1.)
                     desired_z += blend*(self.grasp_servo.table_z+rim_height+close-desired_z)
+                desired_z += .012*retreat
             previous = np.clip(self.commanded_lip, lip-.012, lip+.012)
             direction = target_xy-previous[:2]
             step = min(1., lateral_mm*.001/max(np.linalg.norm(direction), 1e-8))

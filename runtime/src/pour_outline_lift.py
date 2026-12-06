@@ -58,6 +58,19 @@ def initial_pose(cost, cal, profile, neck_base):
     return fit_outline(cost,cal,profile,rough,grid(np.arange(-.005,.006,.001),[0.]))
 
 
+def verified_pose(cost, cal, profile, neck_base):
+    base, score = initial_pose(cost, cal, profile, neck_base)
+    if score < .70:
+        # A stable neck heatmap can lock onto another edge of a curved bottle.
+        rough, _ = fit_outline(cost, cal, profile, neck_base,
+                               grid(np.arange(-.150, .151, .006), [0.]))
+        wide_base, wide_score = fit_outline(cost, cal, profile, rough,
+                                            grid(np.arange(-.006, .0061, .001), [0.]))
+        if wide_score > score:
+            base, score = wide_base, wide_score
+    return base, score
+
+
 def lift_evidence(cost, cal, profile, base, travel):
     candidate = base + travel
     near = grid(np.arange(-.010,.011,.005),[-.004,0.,.004])

@@ -114,6 +114,10 @@ def main():
                     revision=a.shape_batch.split('-')[1][1:]
                     assert revision.isdigit()
                     runtime='outline-v'+revision+'-src'
+                    if int(revision)>=6:
+                        # Put the sealed runtime first on sys.path. Historical
+                        # helper copies in the writable study directory can shadow it.
+                        cmd[cmd.index(prefix+'/'+a.helper)]='/workspace/src/run_fountain.py'
                 if a.shape_batch.startswith('feasibility-'):runtime='feasibility-src'
                 more = ['--group-add','1000','-v',str(STUDY/'shape-flow-v1'/runtime)+':/workspace/src:ro',
                         '-v',str(output)+':/workspace/outputs/shape-flow-v1/'+a.label+':rw',

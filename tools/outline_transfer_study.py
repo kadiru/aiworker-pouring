@@ -22,29 +22,42 @@ def prepare(revision, offset):
     registration = []
     for split, cases in (("target", TARGETS), ("fresh", FRESH)):
         for index, parent in enumerate(cases):
-            manifest = read(STUDY/f"viewpair-fresh-{parent}.json")
+            parent_label = f"outline-v5-fresh-{parent}" if revision>=6 else f"viewpair-fresh-{parent}"
+            manifest = read(STUDY/(parent_label+".json"))
             case, = manifest["cases"]
             label = f"outline-v{revision}-{split}-{parent}"
-            spec = dict(case,name=label,outline_lift_transport={"pour_offset_xy_m":list(offset)},
-                        record_particle_diagnostics=True)
-            if revision>=2:
-                spec["outline_lift_transport"]["flow_pacing"]=True
-            if revision>=3:
+            if revision>=6:
+                spec = dict(case, name=label)
+                repair = dict(case["outline_lift_transport"], verified_search=True)
                 if case["bottle_shape"]=="hourglass":
-                    spec["outline_lift_transport"]["rim_clearance"]=True
-                    if revision==4:
-                        spec["outline_lift_transport"]["track_mouth"]=True
-                    if revision>=5:
-                        spec["outline_lift_transport"]["wrist_roll_deg"]=25.
-                else:
-                    # Keep the prior spill-free Double 06 motion for this shape.
-                    spec["outline_lift_transport"]["pour_offset_xy_m"]=[.003,-.005]
+                    repair["clear_return"]=True
+                spec["outline_lift_transport"]=repair
+            else:
+                spec = dict(case,name=label,outline_lift_transport={"pour_offset_xy_m":list(offset)},
+                            record_particle_diagnostics=True)
+                if revision>=2:
+                    spec["outline_lift_transport"]["flow_pacing"]=True
+                if revision>=3:
+                    if case["bottle_shape"]=="hourglass":
+                        spec["outline_lift_transport"]["rim_clearance"]=True
+                        if revision==4:
+                            spec["outline_lift_transport"]["track_mouth"]=True
+                        if revision>=5:
+                            spec["outline_lift_transport"]["wrist_roll_deg"]=25.
+                    else:
+                        # Keep the prior spill-free Double 06 motion for this shape.
+                        spec["outline_lift_transport"]["pour_offset_xy_m"]=[.003,-.005]
             if split=="fresh":
-                spec["seed"]=825201+index
-                dx,dy=((.007,.009),(-.011,-.006),(.009,-.010),(-.008,.012))[index]
+                if revision>=6:
+                    spec["seed"]=826201+(revision-6)*4+index
+                    dx,dy=((-.010,.007),(.008,.011),(-.008,-.006),(.012,-.008))[index]
+                else:
+                    spec["seed"]=825201+index
+                    dx,dy=((.007,.009),(-.011,-.006),(.009,-.010),(-.008,.012))[index]
                 spec["cup_world"]=[case["cup_world"][0]+dx,case["cup_world"][1]+dy,case["cup_world"][2]]
                 spec["source_xy"]=[case["source_xy"][0]+dy,case["source_xy"][1]-dx]
-            files={k:v for k,v in manifest["files"].items() if "/viewpair-live-src/" not in k}
+            parent_src="outline-v5-src" if revision>=6 else "viewpair-live-src"
+            files={k:v for k,v in manifest["files"].items() if f"/{parent_src}/" not in k}
             assert files[spec["shape_policy"]]==FROZEN
             files.update({str(SANDBOX/src/p.name):sha(p) for p in (STUDY/src).glob("*.py")})
             path=STUDY/(label+".json")
@@ -53,7 +66,8 @@ def prepare(revision, offset):
                 assert read(path)==contents
             else:
                 write(path,contents)
-            registration.append(dict(split=split,label=label,parent=parent,manifest_sha256=sha(path)))
+            registration.append(dict(split=split,label=label,parent=parent_label if revision>=6 else parent,
+                                     manifest_sha256=sha(path)))
     path=dest/"registration.json"
     if path.exists():
         assert read(path)==registration
@@ -70,7 +84,8 @@ def run(item):
         gpu="GPU-ab1950b0-01dd-0fab-407f-2d17936b27f4"
         while gpu in subprocess.check_output(["nvidia-smi","--query-compute-apps=gpu_uuid","--format=csv,noheader"],text=True).splitlines():
             time.sleep(20)
-        subprocess.run([sys.executable,str(ROOT/"outline_guard.py"),"--gpu","4090","--label",name,
+        guard = "outline_sealed_guard.py" if int(name.split("-")[1][1:])>=6 else "outline_guard.py"
+        subprocess.run([sys.executable,str(ROOT/guard),"--gpu","4090","--label",name,
                         "--helper","shape_robot_batch.py","--bottle-physics","--shape-batch",manifest.name,
                         "--minimum-free-gib","4","--seconds","2200"],check=True)
     receipt=run_receipt(name)
