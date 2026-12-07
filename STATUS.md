@@ -1,6 +1,8 @@
 # AIWorker — Pouring & Al-Jazari — Status
 
-Updated December 6, 2026 (America/Los_Angeles).
+Updated December 7, 2026 (America/Los_Angeles).
+
+**December 7, swapped hourglass timeouts.** Both matched layouts and all four fresh placements passed in Isaac Sim on the RTX 4090. Every pour stopped visually after at least 2 mL, returned upright and lost at most two particles. Two of six lost zero. A calibrated two-camera color estimate improved gain measurement. Measurable flow started 3.10 seconds earlier on the late-flow layout. The visual confidence threshold, four-frame vote and 17-second timeout stayed fixed. The largest fresh cup gain was 7.02 mL, with two lost particles. Next, measure the tradeoff between stop delay and final volume across additional starting fills. [Commands, fit and results](docs/HOURGLASS_VISUAL_STOP.md)
 
 **December 6, curved-bottle repairs on the RTX 4090.** All three matched and all four fresh Isaac Sim pours held the bottle through a transfer of at least 2 mL, lost zero particles and returned upright. Swapped Double 06 lifted and poured on both placements. The normal hourglass went from seven particles lost to zero on the matched start. Five of seven pours stopped visually. Both swapped hourglass pours stopped on the 17-second timeout. Next, compare visual underestimation on the matched hourglass with late flow onset on the fresh placement. The stop detector remained frozen. [Commands and per-placement results](docs/OUTLINE_TRANSFER.md#december-6-follow-up-on-the-three-failed-placements)
 

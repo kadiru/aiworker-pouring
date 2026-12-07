@@ -76,21 +76,22 @@ def prepare(revision, offset):
     return dest,registration
 
 
-def run(item):
+def run(item, attempt=None):
     name=item["label"]
+    attempt=attempt or name
     manifest=STUDY/(name+".json")
     assert sha(manifest)==item["manifest_sha256"]
-    if not (ROOT/name/"completion.json").exists():
+    if not (ROOT/attempt/"completion.json").exists():
         gpu="GPU-ab1950b0-01dd-0fab-407f-2d17936b27f4"
         while gpu in subprocess.check_output(["nvidia-smi","--query-compute-apps=gpu_uuid","--format=csv,noheader"],text=True).splitlines():
             time.sleep(20)
         guard = "outline_sealed_guard.py" if int(name.split("-")[1][1:])>=6 else "outline_guard.py"
-        subprocess.run([sys.executable,str(ROOT/guard),"--gpu","4090","--label",name,
+        subprocess.run([sys.executable,str(ROOT/guard),"--gpu","4090","--label",attempt,
                         "--helper","shape_robot_batch.py","--bottle-physics","--shape-batch",manifest.name,
                         "--minimum-free-gib","4","--seconds","2200"],check=True)
-    receipt=run_receipt(name)
+    receipt=run_receipt(attempt)
     case,=read(manifest)["cases"]
-    folder,=[p.parent for p in (HOST/"outputs/shape-flow-v1"/name).glob("*/*/metrics.json")]
+    folder,=[p.parent for p in (HOST/"outputs/shape-flow-v1"/attempt).glob("*/*/metrics.json")]
     spec=read(folder/"parameters.json")
     assert all(spec[k]==v for k,v in case.items())
     r=score(folder,case,"paired")

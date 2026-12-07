@@ -213,6 +213,13 @@ class TransportActor(LiveActor):
             paired = self.paired_level(front_features,rear_features)[0]
             self.paired_gain = .7*self.paired_gain + .3*float(paired[0])*6.
             stop_gain, prob = self.paired_gain, float(paired[1].sigmoid())
+        color_gain = None
+        if repair and "cup_color_weights" in repair:
+            from pour_cup_gain_readout import CupGainReadout
+            if not hasattr(self, "cup_color"):
+                self.cup_color = CupGainReadout(repair["cup_color_weights"])
+            color_gain = self.cup_color.observe(current, rear, tilt)
+            stop_gain = max(stop_gain, color_gain)
         self.votes = self.votes+1 if stop_gain >= 3.5 and prob >= .65 and tilt >= 64. else 0
         if self.votes >= 4 and not self.braking:
             self.braking = True
@@ -240,6 +247,10 @@ class TransportActor(LiveActor):
                         # Modulate flow while the independent four-vote brake observes the cup.
                         flow = (stop_gain-gain_then)/(t-past)
                         angle_step = float(np.clip(.10*(1.6-flow),-.32,.12))
+                    if color_gain is not None and color_gain < .75 and prob < .05:
+                        # An occluded cup can look partly filled before any liquid
+                        # arrives. Keep searching for flow until the cup changes.
+                        angle_step = min(learned_step, .18)
             self.phase_angle = min(limit, max(0., tilt)+lead, self.phase_angle+angle_step)
         # Keep the dynamic bottle bottom above the rim throughout the rotation.
         rot = Rotation.from_euler("x", -self.phase_angle, degrees=True).as_matrix()
@@ -310,7 +321,8 @@ class TransportActor(LiveActor):
             learned_lateral_mm=lateral_mm, learned_tilt_increment_deg=learned_step,
             paced_tilt_increment_deg=angle_step, estimated_flow_ml_s=flow,
             route=int(gate.argmax(1)) if self.saved["routed"] else None,
-            gain_ml=stop_gain, motion_gain_ml=self.smoothed_gain, gain_probability=prob,
+            gain_ml=stop_gain, paired_gain_ml=self.paired_gain, color_gain_ml=color_gain,
+            motion_gain_ml=self.smoothed_gain, gain_probability=prob,
             motion_gain_probability=original_gain_probability, error=getattr(self,"failure",None)))
         return np.degrees(np.r_[command, np.full(4, np.pi/4)])
 
